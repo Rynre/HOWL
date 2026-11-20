@@ -4,11 +4,13 @@ const express = require('express');
 const cors = require('cors');
 const prisma = require('./prisma');
 
+
 const roleRoutes = require('./routes/roles');
 const staffRoutes = require('./routes/staff');
 const statsRoutes = require('./routes/stats');
 const classRoutes = require('./routes/classes');
 const scheduleRoutes = require('./routes/schedules');
+const entityRoutes = require('./routes/entities');
 
 const app = express();
 
@@ -21,6 +23,7 @@ app.use('/api/staff-profiles', staffRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/class-types', classRoutes);
 app.use('/api/scheduled-classes', scheduleRoutes);
+app.use('/entities', entityRoutes);
 
 // Health check
 app.get('/health', async (req, res) => {
