@@ -49,20 +49,28 @@ export default function Staff() {
   const [viewing, setViewing] = useState(null);
 
   const loadStaff = async () => {
-    setLoading(true);
-    try {
-      const data = await base44.entities.StaffProfile.list();
-      setStaff(data || []);
-      try {
-        const c = await base44.entities.StaffCertification.list('-created_date', 5000);
-        setCerts(c || []);
-      } catch (_) {}
-    } catch (e) {
-      toast({ variant: 'destructive', title: 'Failed to load staff' });
-    } finally {
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+
+  try {
+  const response = await fetch('http://localhost:3001/api/staff-profiles');
+
+  const data = await response.json();
+
+  setStaff(data || []);
+
+  try {
+    const c = await base44.entities.StaffCertification.list('-created_date', 5000);
+    setCerts(c || []);
+  } catch (_) {}
+} catch (e) {
+  toast({
+    variant: 'destructive',
+    title: 'Failed to load staff'
+  });
+} finally {
+  setLoading(false);
+      }
+};
 
   React.useEffect(() => { loadStaff(); }, []);
 
