@@ -1,0 +1,43 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "description": "The role of the user in the app",
+      "enum": [
+        "owner",
+        "admin",
+        "instructor",
+        "user"
+      ]
+    },
+    "preferred_name": {
+      "type": "string",
+      "title": "Preferred Name"
+    },
+    "pronouns": {
+      "type": "string",
+      "title": "Pronouns"
+    },
+    "avatar_url": {
+      "type": "string",
+      "title": "Profile Picture"
+    },
+    "bio": {
+      "type": "string",
+      "title": "Bio"
+    },
+    "display_role": {
+      "type": "string",
+      "title": "Custom Role Name"
+    },
+    "custom_role_id": {
+      "type": "string",
+      "title": "Custom Role"
+    }
+  },
+  "required": [
+    "role"
+  ]
+}

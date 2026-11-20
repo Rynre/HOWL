@@ -1,0 +1,138 @@
+{
+  "name": "CancellationRequest",
+  "type": "object",
+  "properties": {
+    "scheduled_class_id": {
+      "type": "string",
+      "title": "Scheduled Class"
+    },
+    "class_type_name": {
+      "type": "string",
+      "title": "Class Type Name"
+    },
+    "class_start_time": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Class Start Time"
+    },
+    "instructor_id": {
+      "type": "string",
+      "title": "Assigned Instructor (Staff ID)"
+    },
+    "instructor_name": {
+      "type": "string",
+      "title": "Assigned Instructor Name"
+    },
+    "requested_by_id": {
+      "type": "string",
+      "title": "Requested By (User ID)"
+    },
+    "requested_by_name": {
+      "type": "string",
+      "title": "Requested By Name"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason for Cancellation"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "denied"
+      ],
+      "default": "pending",
+      "title": "Status"
+    },
+    "reviewed_by_name": {
+      "type": "string",
+      "title": "Reviewed By"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Reviewed At"
+    },
+    "admin_notes": {
+      "type": "string",
+      "title": "Admin Notes"
+    }
+  },
+  "required": [
+    "scheduled_class_id",
+    "class_type_name",
+    "reason"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "LoginEvent",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "User"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+    },
+    "role": {
+      "type": "string",
+      "title": "Role"
+    },
+    "auth_method": {
+      "type": "string",
+      "title": "Auth Method"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "login",
+        "signup"
+      ],
+      "default": "login",
+      "title": "Event Type"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Occurred At"
+    }
+  },
+  "required": [
+    "email",
+    "occurred_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

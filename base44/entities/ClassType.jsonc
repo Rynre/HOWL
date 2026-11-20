@@ -1,0 +1,128 @@
+{
+  "name": "ClassType",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Class Name"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "sku": {
+      "type": "string",
+      "title": "Product SKU / Course Number"
+    },
+    "delivery_type": {
+      "type": "string",
+      "title": "Delivery Type"
+    },
+    "base_cost": {
+      "type": "number",
+      "default": 0,
+      "title": "Base Cost (Red Cross Price, USD)"
+    },
+    "price": {
+      "type": "number",
+      "default": 0,
+      "title": "Our Total Price (USD)"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "default": 60,
+      "title": "Duration (minutes)"
+    },
+    "capacity": {
+      "type": "number",
+      "default": 12,
+      "title": "Max Capacity"
+    },
+    "color": {
+      "type": "string",
+      "default": "#dc2626",
+      "title": "Calendar Color"
+    },
+    "currently_offered": {
+      "type": "boolean",
+      "default": false,
+      "title": "Currently Offered"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "title": "Active"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

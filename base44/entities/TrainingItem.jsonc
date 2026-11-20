@@ -1,0 +1,125 @@
+{
+  "name": "TrainingItem",
+  "type": "object",
+  "properties": {
+    "class_type_id": {
+      "type": "string",
+      "title": "Class Type"
+    },
+    "class_type_name": {
+      "type": "string",
+      "title": "Class Type Name"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "video",
+        "document",
+        "exam",
+        "answer_key",
+        "skill_checklist_initial",
+        "skill_checklist_final"
+      ],
+      "default": "video",
+      "title": "Category"
+    },
+    "file_url": {
+      "type": "string",
+      "title": "Uploaded File URL"
+    },
+    "external_url": {
+      "type": "string",
+      "title": "External Link (YouTube, etc.)"
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0,
+      "title": "Sort Order"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "title": "Active"
+    }
+  },
+  "required": [
+    "class_type_id",
+    "category",
+    "title"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

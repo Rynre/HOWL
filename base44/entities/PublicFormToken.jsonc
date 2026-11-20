@@ -1,0 +1,91 @@
+{
+  "name": "PublicFormToken",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "title": "Token"
+    },
+    "form": {
+      "type": "string",
+      "title": "Form"
+    },
+    "ip_hash": {
+      "type": "string",
+      "title": "Client Key (hashed)"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+    },
+    "used_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Used At"
+    }
+  },
+  "required": [
+    "token",
+    "form",
+    "expires_at"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Certification Expiration Reminders",
+  "description": "Daily check of instructor certifications expiring within 90 days; emails each affected staff member at 90/30/7-day milestones (and on expiry) and sends admins a digest.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 * * *",
+      "one_time_date": null,
+      "timezone": "America/Chicago",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "cert_expiration_reminders",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_expiring": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "checkExpiringCertifications"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Check expiring certifications",
+            "description": "Email staff + admin digest"
+          }
+        }
+      }
+    ]
+  }
+}

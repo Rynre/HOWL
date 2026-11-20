@@ -1,0 +1,1248 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  owner
+  admin
+  instructor
+  user
+}
+
+enum LoginEventType {
+  login
+  signup
+}
+
+enum EmployeeInviteRole {
+  instructor
+  admin
+  owner
+}
+
+enum CustomRoleTemplate {
+  employee
+  admin
+}
+
+enum StaffEmploymentStatus {
+  Full_Time  @map("Full-Time")
+  Part_Time  @map("Part-Time")
+  Per_Diem   @map("Per Diem")
+  On_Leave   @map("On Leave")
+  Probation
+  Suspended
+  Terminated
+}
+
+enum StaffJobLevel {
+  EmergencyMedicalResponseInstructor                    @map("Emergency Medical Response Instructor")
+  EmergencyMedicalResponseInstructorTrainee             @map("Emergency Medical Response Instructor (Trainee)")
+  EmergencyMedicalResponseInstructorTrainer             @map("Emergency Medical Response Instructor Trainer")
+  EmergencyMedicalResponseInstructorTrainerEducator     @map("Emergency Medical Response Instructor Trainer Educator")
+  LifeguardingInstructor
+  LifeguardingInstructorTrainee                         @map("Lifeguarding Instructor (Trainee)")
+  LifeguardingInstructorTrainer                         @map("Lifeguarding Instructor Trainer")
+  LifeguardingInstructorTrainerEducator                 @map("Lifeguarding Instructor Trainer Educator")
+  BasicLifeSupportInstructor
+  BasicLifeSupportInstructorTrainee                     @map("Basic Life Support Instructor (Trainee)")
+  BasicLifeSupportInstructorTrainer                     @map("Basic Life Support Instructor Trainer")
+  BasicLifeSupportInstructorTrainerEducator             @map("Basic Life Support Instructor Trainer Educator")
+  CPRForProfessionalRescuersInstructor                  @map("CPR for Professional Rescuers Instructor")
+  CPRForProfessionalRescuersInstructorTrainee           @map("CPR for Professional Rescuers Instructor (Trainee)")
+  CPRForProfessionalRescuersInstructorTrainer           @map("CPR for Professional Rescuers Instructor Trainer")
+  CPRForProfessionalRescuersInstructorTrainerEducator   @map("CPR for Professional Rescuers Instructor Trainer Educator")
+  FirstAidCPRAEDInstructor                              @map("First Aid/CPR/AED Instructor")
+  FirstAidCPRAEDInstructorTrainee                       @map("First Aid/CPR/AED Instructor (Trainee)")
+  FirstAidCPRAEDInstructorTrainer                       @map("First Aid/CPR/AED Instructor Trainer")
+  FirstAidCPRAEDInstructorTrainerEducator               @map("First Aid/CPR/AED Instructor Trainer Educator")
+  WaterSafetyInstructor
+  WaterSafetyInstructorTrainee                          @map("Water Safety Instructor (Trainee)")
+  WaterSafetyInstructorTrainer                          @map("Water Safety Instructor Trainer")
+  WaterSafetyInstructorTrainerEducator                  @map("Water Safety Instructor Trainer Educator")
+  AdvancedLifeSupportInstructor
+  AdvancedLifeSupportInstructorTrainee                  @map("Advanced Life Support Instructor (Trainee)")
+  AdvancedLifeSupportInstructorTrainer                  @map("Advanced Life Support Instructor Trainer")
+  AdvancedLifeSupportInstructorTrainerEducator          @map("Advanced Life Support Instructor Trainer Educator")
+  PediatricAdvancedLifeSupportInstructor                @map("Pediatric Advanced Life Support Instructor")
+  PediatricAdvancedLifeSupportInstructorTrainee         @map("Pediatric Advanced Life Support Instructor (Trainee)")
+  PediatricAdvancedLifeSupportInstructorTrainer         @map("Pediatric Advanced Life Support Instructor Trainer")
+  PediatricAdvancedLifeSupportInstructorTrainerEducator @map("Pediatric Advanced Life Support Instructor Trainer Educator")
+}
+
+enum AvailabilityDayOfWeek {
+  Mon
+  Tue
+  Wed
+  Thu
+  Fri
+  Sat
+  Sun
+}
+
+enum AvailabilityStatus {
+  available
+  unavailable
+  na
+}
+
+enum TimeOffType {
+  vacation
+  sick
+  personal
+  unpaid
+  other
+}
+
+enum TimeOffStatus {
+  pending
+  approved
+  rejected
+}
+
+enum ScheduledClassStatus {
+  scheduled
+  completed
+  cancelled
+}
+
+enum ShiftStatus {
+  scheduled
+  confirmed
+  completed
+  cancelled
+}
+
+enum PickupItemType {
+  class
+  shift
+}
+
+enum PickupRequestStatus {
+  pending
+  approved
+  declined
+}
+
+enum CancellationRequestStatus {
+  pending
+  approved
+  denied
+}
+
+enum MeetingStatus {
+  scheduled
+  completed
+  cancelled
+}
+
+enum TimeEntryStatus {
+  working
+  on_break
+  on_lunch
+  clocked_out
+}
+
+enum TimeEntryApprovalStatus {
+  pending
+  approved
+  rejected
+}
+
+enum OfferingType {
+  class
+  service
+}
+
+enum QuoteStatus {
+  pending
+  approved
+  rejected
+  assigned
+  completed
+  cancelled
+}
+
+enum PublicBookingStatus {
+  pending
+  quoted
+  confirmed
+  cancelled
+}
+
+enum CertificationInquiryStatus {
+  new
+  in_progress
+  closed
+}
+
+enum TrainingCategory {
+  video
+  document
+  exam
+  answer_key
+  skill_checklist_initial
+  skill_checklist_final
+}
+
+enum CourseProgressStatus {
+  not_started
+  in_progress
+  completed
+}
+
+enum DigitalFormType {
+  acknowledgment
+  incident_report
+  training_evaluation
+  performance_review
+  equipment_checkout
+  inspection
+}
+
+enum DigitalFormStatus {
+  draft
+  submitted
+  acknowledged
+  rejected
+}
+
+enum IncidentReportType {
+  incident
+  injury
+  emergency
+  equipment_problem
+}
+
+enum IncidentSeverity {
+  low
+  medium
+  high
+  critical
+}
+
+enum IncidentStatus {
+  open
+  in_progress
+  resolved
+  closed
+}
+
+enum FollowUpStatus {
+  none
+  pending
+  completed
+}
+
+enum SafetyInspectionStatus {
+  pass
+  needs_attention
+  fail
+}
+
+enum EmergencyProcedureCategory {
+  fire
+  medical
+  evacuation
+  lockdown
+  earthquake
+  other
+}
+
+enum EquipmentStatus {
+  in_storage
+  out
+}
+
+enum LedgerEntryType {
+  income
+  expense
+}
+
+enum AnnouncementCategory {
+  company
+  department
+  training
+  safety
+  policy
+}
+
+enum AnnouncementPriority {
+  normal
+  important
+  urgent
+}
+
+enum AnnouncementTargetAudience {
+  all
+  department
+  role
+}
+
+enum ConversationType {
+  direct
+  group
+}
+
+model User {
+  id             String   @id
+  name           String
+  email          String   @unique
+  emailVerified  Boolean  @default(false) @map("email_verified")
+  image          String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  role           UserRole @default(user)
+  preferred_name String?
+  pronouns       String?
+  avatar_url     String?
+  bio            String?
+  display_role   String?
+  custom_role_id String?
+  created_date   DateTime @default(now()) @db.Timestamptz(6)
+  updated_date   DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id  String?
+
+  customRole        CustomRole?               @relation("UserCustomRole", fields: [custom_role_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  staffProfiles     StaffProfile[]            @relation("UserStaffProfiles")
+  announcementReads AnnouncementRead[]
+  conversations     ConversationParticipant[]
+  sentMessages      Message[]
+  submittedForms    DigitalForm[]             @relation("DigitalFormSubmittedBy")
+  loginEvents       LoginEvent[]
+
+  sessions  Session[]
+  accounts  Account[]
+  twoFactor TwoFactor?
+
+  @@index([custom_role_id])
+  @@map("app_user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model TwoFactor {
+  id          String @id
+  secret      String
+  backupCodes String @map("backup_codes")
+  userId      String @unique @map("user_id")
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factor")
+}
+
+model Announcement {
+  id                      String                     @id
+  data                    Json                       @default("{}") @db.JsonB
+  created_date            DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_date            DateTime                   @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id           String?
+  title                   String
+  body                    String
+  category                AnnouncementCategory       @default(company)
+  priority                AnnouncementPriority       @default(normal)
+  requires_acknowledgment Boolean                    @default(false)
+  target_audience         AnnouncementTargetAudience @default(all)
+  target_value            String?
+  created_by_name         String?
+  pinned                  Boolean                    @default(false)
+  expires_at              DateTime?                  @db.Timestamptz(6)
+
+  reads AnnouncementRead[]
+
+  @@index([pinned, expires_at])
+  @@map("announcement")
+}
+
+model AnnouncementRead {
+  id              String    @id
+  data            Json      @default("{}") @db.JsonB
+  created_date    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_date    DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id   String?
+  announcement_id String
+  user_id         String
+  read_at         DateTime  @db.Timestamptz(6)
+  user_name       String?
+  acknowledged    Boolean   @default(false)
+  acknowledged_at DateTime? @db.Timestamptz(6)
+
+  announcement Announcement @relation(fields: [announcement_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  user         User         @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  // TODO: verify historical receipts contain no duplicate announcement/user pairs before migrating.
+  @@unique([announcement_id, user_id])
+  @@index([user_id])
+  @@map("announcement_read")
+}
+
+model Availability {
+  id            String                @id
+  data          Json                  @default("{}") @db.JsonB
+  created_date  DateTime              @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime              @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  staff_id      String
+  staff_name    String?
+  user_id       String?
+  day_of_week   AvailabilityDayOfWeek
+  status        AvailabilityStatus    @default(na)
+  start_time    String?
+  end_time      String?
+  notes         String?
+
+  staffProfile StaffProfile @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([staff_id, day_of_week])
+  @@map("availability")
+}
+
+model CancellationRequest {
+  id                 String                    @id
+  data               Json                      @default("{}") @db.JsonB
+  created_date       DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_date       DateTime                  @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id      String?
+  scheduled_class_id String
+  class_type_name    String
+  class_start_time   DateTime?                 @db.Timestamptz(6)
+  instructor_id      String?
+  instructor_name    String?
+  requested_by_id    String?
+  requested_by_name  String?
+  reason             String
+  status             CancellationRequestStatus @default(pending)
+  reviewed_by_name   String?
+  reviewed_at        DateTime?                 @db.Timestamptz(6)
+  admin_notes        String?
+
+  scheduledClass ScheduledClass @relation(fields: [scheduled_class_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([scheduled_class_id])
+  @@map("cancellation_request")
+}
+
+model CertificationInquiry {
+  id                 String                     @id
+  data               Json                       @default("{}") @db.JsonB
+  created_date       DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_date       DateTime                   @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id      String?
+  full_name          String
+  email              String
+  phone              String?
+  inquiry            String
+  add_ons            String?
+  status             CertificationInquiryStatus @default(new)
+  user_id            String?
+  ip_hash            String?
+  converted_quote_id String?
+
+  convertedQuote Quote? @relation("InquiryConvertedQuote", fields: [converted_quote_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([converted_quote_id])
+  @@map("certification_inquiry")
+}
+
+model ClassType {
+  id                String   @id
+  data              Json     @default("{}") @db.JsonB
+  created_date      DateTime @default(now()) @db.Timestamptz(6)
+  updated_date      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id     String?
+  name              String
+  description       String?
+  sku               String?
+  delivery_type     String?
+  base_cost         Decimal  @default(0) @db.Decimal(12, 2)
+  price             Decimal  @default(0) @db.Decimal(12, 2)
+  duration_minutes  Int      @default(60)
+  capacity          Int      @default(12)
+  color             String?  @default("#dc2626")
+  currently_offered Boolean  @default(false)
+  active            Boolean  @default(true)
+
+  scheduledClasses    ScheduledClass[]
+  trainingItems       TrainingItem[]
+  courseProgress      CourseProgress[]
+  courseCompletions   CourseCompletion[]
+  staffCertifications StaffCertificationClassType[]
+
+  @@map("class_type")
+}
+
+model Conversation {
+  id                   String           @id
+  data                 Json             @default("{}") @db.JsonB
+  created_date         DateTime         @default(now()) @db.Timestamptz(6)
+  updated_date         DateTime         @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id        String?
+  type                 ConversationType @default(direct)
+  title                String?
+  participant_ids      String[]         @default([])
+  participant_names    String[]         @default([])
+  last_message_preview String?
+  last_message_at      DateTime?        @db.Timestamptz(6)
+  last_sender_name     String?
+  created_by_name      String?
+
+  messages     Message[]
+  participants ConversationParticipant[]
+
+  @@map("conversation")
+}
+
+model ConversationParticipant {
+  conversation_id String
+  user_id         String
+
+  conversation Conversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user         User         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([conversation_id, user_id])
+  @@index([user_id])
+  @@map("conversation_participant")
+}
+
+model CourseCompletion {
+  id                   String   @id
+  data                 Json     @default("{}") @db.JsonB
+  created_date         DateTime @default(now()) @db.Timestamptz(6)
+  updated_date         DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id        String?
+  staff_id             String
+  staff_name           String
+  user_id              String?
+  class_type_id        String?
+  class_type_name      String?
+  completion_date      DateTime @db.Date
+  certificate_file_url String?
+  notes                String?
+
+  staffProfile StaffProfile @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  classType    ClassType?   @relation(fields: [class_type_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([staff_id])
+  @@index([class_type_id])
+  @@map("course_completion")
+}
+
+model CourseProgress {
+  id              String               @id
+  data            Json                 @default("{}") @db.JsonB
+  created_date    DateTime             @default(now()) @db.Timestamptz(6)
+  updated_date    DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id   String?
+  staff_id        String
+  staff_name      String
+  class_type_id   String
+  class_type_name String
+  status          CourseProgressStatus @default(not_started)
+  notes           String?
+
+  staffProfile StaffProfile @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  classType    ClassType    @relation(fields: [class_type_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([staff_id])
+  @@index([class_type_id])
+  @@map("course_progress")
+}
+
+model CustomRole {
+  id            String             @id
+  data          Json               @default("{}") @db.JsonB
+  created_date  DateTime           @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  name          String
+  template      CustomRoleTemplate @default(employee)
+  description   String?
+  active        Boolean            @default(true)
+
+  users User[] @relation("UserCustomRole")
+
+  @@map("custom_role")
+}
+
+model DigitalForm {
+  id                       String            @id
+  data                     Json              @default("{}") @db.JsonB
+  created_date             DateTime          @default(now()) @db.Timestamptz(6)
+  updated_date             DateTime          @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id            String?
+  form_type                DigitalFormType   @default(acknowledgment)
+  title                    String
+  assigned_to_id           String?
+  assigned_to_name         String?
+  submitted_by_name        String?
+  submitted_by_id          String?
+  form_date                DateTime          @db.Date
+  status                   DigitalFormStatus @default(draft)
+  body                     String?
+  acknowledgment_statement String?
+  signature_text           String?
+  signature_image_url      String?
+  signed_at                DateTime?         @db.Timestamptz(6)
+  signed_by                String?
+  document_url             String?
+  notes                    String?
+
+  assignedTo  StaffProfile? @relation("DigitalFormAssignedTo", fields: [assigned_to_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  submittedBy User?         @relation("DigitalFormSubmittedBy", fields: [submitted_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([assigned_to_id])
+  @@index([submitted_by_id])
+  @@map("digital_form")
+}
+
+model EmergencyContact {
+  id            String   @id
+  data          Json     @default("{}") @db.JsonB
+  created_date  DateTime @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  staff_id      String?
+  staff_name    String?
+  contact_name  String
+  relationship  String?
+  phone         String
+  email         String?
+  notes         String?
+
+  staffProfile StaffProfile? @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([staff_id])
+  @@map("emergency_contact")
+}
+
+model EmergencyProcedure {
+  id            String                     @id
+  data          Json                       @default("{}") @db.JsonB
+  created_date  DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime                   @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  title         String
+  category      EmergencyProcedureCategory @default(fire)
+  description   String?
+  steps         String?
+  contact_name  String?
+  contact_phone String?
+  file_url      String?
+
+  @@map("emergency_procedure")
+}
+
+model EmployeeInvite {
+  id              String             @id
+  data            Json               @default("{}") @db.JsonB
+  created_date    DateTime           @default(now()) @db.Timestamptz(6)
+  updated_date    DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id   String?
+  token           String             @unique
+  email           String
+  full_name       String?
+  role            EmployeeInviteRole @default(instructor)
+  expires_at      DateTime           @db.Timestamptz(6)
+  used_at         DateTime?          @db.Timestamptz(6)
+  username        String?
+  invited_by_name String?
+
+  @@map("employee_invite")
+}
+
+model Equipment {
+  id                    String          @id
+  data                  Json            @default("{}") @db.JsonB
+  created_date          DateTime        @default(now()) @db.Timestamptz(6)
+  updated_date          DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id         String?
+  name                  String
+  description           String?
+  status                EquipmentStatus @default(in_storage)
+  estimated_use_minutes Int             @default(0)
+  location              String?         @default("Main Storage")
+  checked_out_to        String?
+  notes                 String?
+  active                Boolean         @default(true)
+
+  @@map("equipment")
+}
+
+model IncidentReport {
+  id                String             @id
+  data              Json               @default("{}") @db.JsonB
+  created_date      DateTime           @default(now()) @db.Timestamptz(6)
+  updated_date      DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id     String?
+  report_type       IncidentReportType @default(incident)
+  severity          IncidentSeverity   @default(medium)
+  date_time         DateTime           @db.Timestamptz(6)
+  location          String?
+  involved_persons  String?
+  description       String
+  status            IncidentStatus     @default(open)
+  corrective_action String?
+  follow_up_status  FollowUpStatus     @default(none)
+  follow_up_date    DateTime?          @db.Date
+  follow_up_notes   String?
+  reported_by_name  String?
+
+  @@map("incident_report")
+}
+
+model LedgerEntry {
+  id                 String          @id
+  data               Json            @default("{}") @db.JsonB
+  created_date       DateTime        @default(now()) @db.Timestamptz(6)
+  updated_date       DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id      String?
+  type               LedgerEntryType @default(income)
+  amount             Decimal         @default(0) @db.Decimal(12, 2)
+  description        String
+  category           String?         @default("Class Revenue")
+  scheduled_class_id String?
+  date               DateTime        @db.Date
+  entered_by_name    String?
+  user_id            String?
+
+  scheduledClass ScheduledClass? @relation(fields: [scheduled_class_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([date, type])
+  @@index([scheduled_class_id])
+  @@map("ledger_entry")
+}
+
+model LoginAlias {
+  id            String   @id
+  data          Json     @default("{}") @db.JsonB
+  created_date  DateTime @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  username      String   @unique
+  email         String
+  display_name  String?
+  active        Boolean  @default(true)
+
+  @@map("login_alias")
+}
+
+model LoginEvent {
+  id            String         @id
+  data          Json           @default("{}") @db.JsonB
+  created_date  DateTime       @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime       @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  user_id       String?
+  email         String
+  role          String?
+  auth_method   String?
+  event_type    LoginEventType @default(login)
+  occurred_at   DateTime       @db.Timestamptz(6)
+
+  user User? @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([occurred_at, event_type])
+  @@index([user_id])
+  @@map("login_event")
+}
+
+model LoginGuard {
+  id              String   @id
+  data            Json     @default("{}") @db.JsonB
+  created_date    DateTime @default(now()) @db.Timestamptz(6)
+  updated_date    DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id   String?
+  username        String
+  failed_count    Int      @default(0)
+  locked_until    DateTime @db.Timestamptz(6)
+  last_failure_at DateTime @db.Timestamptz(6)
+  last_ip_hash    String?
+
+  @@index([username])
+  @@map("login_guard")
+}
+
+model Meeting {
+  id            String        @id
+  data          Json          @default("{}") @db.JsonB
+  created_date  DateTime      @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  title         String
+  start_time    DateTime      @db.Timestamptz(6)
+  end_time      DateTime?     @db.Timestamptz(6)
+  location      String?       @default("Main Training Center")
+  organizer     String?
+  attendees     String[]      @default([])
+  status        MeetingStatus @default(scheduled)
+  notes         String?
+
+  @@index([start_time])
+  @@map("meeting")
+}
+
+model Message {
+  id              String    @id
+  data            Json      @default("{}") @db.JsonB
+  created_date    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_date    DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id   String?
+  conversation_id String
+  sender_id       String
+  sender_name     String?
+  body            String
+  sent_at         DateTime  @db.Timestamptz(6)
+  read_at         DateTime? @db.Timestamptz(6)
+
+  conversation Conversation @relation(fields: [conversation_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  sender       User         @relation(fields: [sender_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([conversation_id, sent_at])
+  @@index([sender_id])
+  @@map("message")
+}
+
+model PickupRequest {
+  id               String              @id
+  data             Json                @default("{}") @db.JsonB
+  created_date     DateTime            @default(now()) @db.Timestamptz(6)
+  updated_date     DateTime            @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id    String?
+  item_type        PickupItemType      @default(class)
+  item_id          String
+  item_title       String?
+  item_start_time  DateTime?           @db.Timestamptz(6)
+  item_location    String?
+  requester_id     String
+  requester_name   String?
+  staff_id         String?
+  note             String?
+  status           PickupRequestStatus @default(pending)
+  reviewed_by_name String?
+  reviewed_at      DateTime?           @db.Timestamptz(6)
+
+  staffProfile StaffProfile? @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  // TODO: item_id is polymorphic across ScheduledClass and Shift; validate in application code.
+  @@index([item_type, item_id])
+  @@index([requester_id])
+  @@index([staff_id])
+  @@map("pickup_request")
+}
+
+model PublicBooking {
+  id             String              @id
+  data           Json                @default("{}") @db.JsonB
+  created_date   DateTime            @default(now()) @db.Timestamptz(6)
+  updated_date   DateTime            @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id  String?
+  customer_name  String
+  customer_email String
+  customer_phone String?
+  offering_type  OfferingType        @default(class)
+  offering_id    String
+  offering_name  String?
+  preferred_date DateTime?           @db.Date
+  preferred_time String?
+  party_size     Int                 @default(1)
+  notes          String?
+  status         PublicBookingStatus @default(quoted)
+  quote_id       String?
+  user_id        String?
+  ip_hash        String?
+
+  quote      Quote?  @relation("PublicBookingQuote", fields: [quote_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  quoteLinks Quote[] @relation("QuoteBooking")
+
+  // TODO: offering_id is polymorphic across ClassType and PublicService.
+  @@index([quote_id])
+  @@index([customer_email])
+  @@map("public_booking")
+}
+
+model PublicFormToken {
+  id            String    @id
+  data          Json      @default("{}") @db.JsonB
+  created_date  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  token         String    @unique
+  form          String
+  ip_hash       String?
+  expires_at    DateTime  @db.Timestamptz(6)
+  used_at       DateTime? @db.Timestamptz(6)
+
+  @@map("public_form_token")
+}
+
+model PublicService {
+  id               String   @id
+  data             Json     @default("{}") @db.JsonB
+  created_date     DateTime @default(now()) @db.Timestamptz(6)
+  updated_date     DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id    String?
+  name             String   @default("Consultation")
+  description      String?
+  category         String?
+  price            Decimal  @default(0) @db.Decimal(12, 2)
+  duration_minutes Int      @default(60)
+  color            String?  @default("#dc2626")
+  active           Boolean  @default(true)
+  sort_order       Int      @default(0)
+
+  @@index([active, sort_order])
+  @@map("public_service")
+}
+
+model Quote {
+  id                String       @id
+  data              Json         @default("{}") @db.JsonB
+  created_date      DateTime     @default(now()) @db.Timestamptz(6)
+  updated_date      DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id     String?
+  booking_id        String?
+  customer_name     String
+  customer_email    String
+  customer_phone    String?
+  offering_type     OfferingType @default(class)
+  offering_id       String?
+  offering_name     String?
+  preferred_date    DateTime?    @db.Date
+  preferred_time    String?
+  party_size        Int          @default(1)
+  amount            Decimal      @default(0) @db.Decimal(12, 2)
+  status            QuoteStatus  @default(pending)
+  approved          Boolean      @default(false)
+  assigned_to       String?
+  assigned_staff_id String?
+  calendar_event_id String?
+  notes             String?
+
+  booking            PublicBooking?         @relation("QuoteBooking", fields: [booking_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  bookingsForQuote   PublicBooking[]        @relation("PublicBookingQuote")
+  scheduledClasses   ScheduledClass[]
+  convertedInquiries CertificationInquiry[] @relation("InquiryConvertedQuote")
+
+  // TODO: offering_id is polymorphic across ClassType and PublicService.
+  @@index([booking_id])
+  @@index([customer_email])
+  @@map("quote")
+}
+
+model RolePermission {
+  id            String   @id
+  data          Json     @default("{}") @db.JsonB
+  created_date  DateTime @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  role_key      String
+  page_key      String
+  can_view      Boolean  @default(false)
+  can_create    Boolean  @default(false)
+  can_edit      Boolean  @default(false)
+  can_delete    Boolean  @default(false)
+
+  @@index([role_key, page_key])
+  @@map("role_permission")
+}
+
+model SafetyInspection {
+  id                String                 @id
+  data              Json                   @default("{}") @db.JsonB
+  created_date      DateTime               @default(now()) @db.Timestamptz(6)
+  updated_date      DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id     String?
+  date              DateTime               @db.Date
+  inspector_name    String
+  area              String?
+  status            SafetyInspectionStatus @default(pass)
+  findings          String?
+  corrective_action String?
+  follow_up_date    DateTime?              @db.Date
+  completed         Boolean                @default(false)
+
+  @@index([date])
+  @@map("safety_inspection")
+}
+
+model ScheduledClass {
+  id               String               @id
+  data             Json                 @default("{}") @db.JsonB
+  created_date     DateTime             @default(now()) @db.Timestamptz(6)
+  updated_date     DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id    String?
+  class_type_id    String
+  class_type_name  String?
+  instructor_id    String
+  instructor_name  String?
+  start_time       DateTime             @db.Timestamptz(6)
+  end_time         DateTime?            @db.Timestamptz(6)
+  location         String               @default("Main Training Center")
+  status           ScheduledClassStatus @default(scheduled)
+  attendance_count Int                  @default(0)
+  notes            String?
+  quote_id         String?
+
+  classType            ClassType             @relation(fields: [class_type_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  instructor           StaffProfile          @relation("ScheduledClassInstructor", fields: [instructor_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  quote                Quote?                @relation(fields: [quote_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cancellationRequests CancellationRequest[]
+  timeEntries          TimeEntry[]
+  ledgerEntries        LedgerEntry[]
+
+  @@index([start_time])
+  @@index([instructor_id, start_time])
+  @@index([class_type_id])
+  @@index([quote_id])
+  @@index([data(ops: JsonbPathOps)], type: Gin, map: "scheduled_class_data_gin")
+  @@map("scheduled_class")
+}
+
+model Shift {
+  id            String      @id
+  data          Json        @default("{}") @db.JsonB
+  created_date  DateTime    @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  staff_id      String
+  staff_name    String
+  title         String?
+  start_time    DateTime    @db.Timestamptz(6)
+  end_time      DateTime?   @db.Timestamptz(6)
+  location      String?
+  status        ShiftStatus @default(scheduled)
+  notes         String?
+
+  staffProfile StaffProfile @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([start_time])
+  @@index([staff_id, start_time])
+  @@index([status])
+  @@map("shift")
+}
+
+model StaffCertification {
+  id                   String    @id
+  data                 Json      @default("{}") @db.JsonB
+  created_date         DateTime  @default(now()) @db.Timestamptz(6)
+  updated_date         DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id        String?
+  staff_id             String
+  staff_name           String
+  user_id              String?
+  certification_name   String
+  certification_number String?
+  issue_date           DateTime? @db.Date
+  expiration_date      DateTime? @db.Date
+  qualified_classes    String[]  @default([])
+  certificate_file_url String?
+  last_reminded_date   DateTime? @db.Date
+  notes                String?
+
+  staffProfile        StaffProfile                  @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  qualifiedClassTypes StaffCertificationClassType[]
+
+  @@index([expiration_date])
+  @@index([staff_id])
+  @@index([user_id])
+  @@map("staff_certification")
+}
+
+model StaffCertificationClassType {
+  staff_certification_id String
+  class_type_id          String
+
+  staffCertification StaffCertification @relation(fields: [staff_certification_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  classType          ClassType          @relation(fields: [class_type_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([staff_certification_id, class_type_id])
+  @@index([class_type_id])
+  @@map("staff_certification_class_type")
+}
+
+model StaffProfile {
+  id                       String                @id
+  data                     Json                  @default("{}") @db.JsonB
+  created_date             DateTime              @default(now()) @db.Timestamptz(6)
+  updated_date             DateTime              @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id            String?
+  full_name                String
+  preferred_name           String?
+  pronouns                 String?
+  avatar_url               String?
+  employee_id              String?
+  birthday                 DateTime?             @db.Date
+  email                    String?
+  phone                    String?
+  department               String?
+  hire_date                DateTime?             @db.Date
+  employment_status        StaffEmploymentStatus @default(Full_Time)
+  manager                  String?
+  emergency_contact        String?
+  job_level                StaffJobLevel         @default(EmergencyMedicalResponseInstructor)
+  certifications           String?
+  active                   Boolean               @default(true)
+  user_id                  String?
+  about                    String?
+  notes                    String?
+  hobbies                  String[]              @default([])
+  interests                String[]              @default([])
+  pay_rate                 Decimal               @default(0) @db.Decimal(12, 2)
+  name_change_request      String?
+  name_change_requested_at DateTime?             @db.Timestamptz(6)
+
+  user                 User?                @relation("UserStaffProfiles", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  availability         Availability[]
+  timeOffRequests      TimeOffRequest[]
+  emergencyContacts    EmergencyContact[]
+  shifts               Shift[]
+  timeEntries          TimeEntry[]
+  staffCertifications  StaffCertification[]
+  courseProgress       CourseProgress[]
+  courseCompletions    CourseCompletion[]
+  scheduledClasses     ScheduledClass[]     @relation("ScheduledClassInstructor")
+  assignedDigitalForms DigitalForm[]        @relation("DigitalFormAssignedTo")
+  pickupRequests       PickupRequest[]
+
+  // TODO: make user_id unique only after confirming the one-profile-per-user convention in data.
+  @@index([job_level])
+  @@index([user_id])
+  @@map("staff_profile")
+}
+
+model TimeEntry {
+  id                  String                  @id
+  data                Json                    @default("{}") @db.JsonB
+  created_date        DateTime                @default(now()) @db.Timestamptz(6)
+  updated_date        DateTime                @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id       String?
+  staff_id            String
+  staff_name          String
+  user_id             String?
+  scheduled_class_id  String?
+  clock_in            DateTime                @db.Timestamptz(6)
+  clock_out           DateTime?               @db.Timestamptz(6)
+  status              TimeEntryStatus         @default(working)
+  break_start         DateTime?               @db.Timestamptz(6)
+  break_end           DateTime?               @db.Timestamptz(6)
+  lunch_start         DateTime?               @db.Timestamptz(6)
+  lunch_end           DateTime?               @db.Timestamptz(6)
+  total_break_minutes Int                     @default(0)
+  total_lunch_minutes Int                     @default(0)
+  approval_status     TimeEntryApprovalStatus @default(pending)
+  approved_by         String?
+  approved_at         DateTime?               @db.Timestamptz(6)
+  clock_in_lat        Float?
+  clock_in_lng        Float?
+  clock_in_location   String?
+  notes               String?
+
+  staffProfile   StaffProfile    @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  scheduledClass ScheduledClass? @relation(fields: [scheduled_class_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([clock_in])
+  @@index([staff_id])
+  @@index([user_id])
+  @@index([approval_status])
+  @@index([scheduled_class_id])
+  @@map("time_entry")
+}
+
+model TimeOffRequest {
+  id            String        @id
+  data          Json          @default("{}") @db.JsonB
+  created_date  DateTime      @default(now()) @db.Timestamptz(6)
+  updated_date  DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id String?
+  staff_id      String
+  staff_name    String
+  user_id       String?
+  type          TimeOffType   @default(vacation)
+  start_date    DateTime      @db.Date
+  end_date      DateTime      @db.Date
+  reason        String?
+  status        TimeOffStatus @default(pending)
+  decided_by    String?
+  decided_at    DateTime?     @db.Timestamptz(6)
+  notes         String?
+
+  staffProfile StaffProfile @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([staff_id])
+  @@index([start_date, end_date])
+  @@map("time_off_request")
+}
+
+model TrainingItem {
+  id              String           @id
+  data            Json             @default("{}") @db.JsonB
+  created_date    DateTime         @default(now()) @db.Timestamptz(6)
+  updated_date    DateTime         @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by_id   String?
+  class_type_id   String
+  class_type_name String?
+  category        TrainingCategory @default(video)
+  title           String
+  description     String?
+  file_url        String?
+  external_url    String?
+  sort_order      Int              @default(0)
+  notes           String?
+  active          Boolean          @default(true)
+
+  classType ClassType @relation(fields: [class_type_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([class_type_id])
+  @@index([class_type_id, sort_order])
+  @@map("training_item")
+}

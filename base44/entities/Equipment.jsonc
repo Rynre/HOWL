@@ -1,0 +1,71 @@
+{
+  "name": "Equipment",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Equipment Name"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_storage",
+        "out"
+      ],
+      "default": "in_storage",
+      "title": "Status"
+    },
+    "estimated_use_minutes": {
+      "type": "number",
+      "default": 0,
+      "title": "Estimated Use Time (minutes)"
+    },
+    "location": {
+      "type": "string",
+      "default": "Main Storage",
+      "title": "Storage Location"
+    },
+    "checked_out_to": {
+      "type": "string",
+      "title": "Checked Out To"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "title": "Active"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

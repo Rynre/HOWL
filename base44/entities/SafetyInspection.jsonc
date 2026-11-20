@@ -1,0 +1,119 @@
+{
+  "name": "SafetyInspection",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Inspection Date"
+    },
+    "inspector_name": {
+      "type": "string",
+      "title": "Inspector"
+    },
+    "area": {
+      "type": "string",
+      "title": "Area / Location"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "needs_attention",
+        "fail"
+      ],
+      "default": "pass",
+      "title": "Status"
+    },
+    "findings": {
+      "type": "string",
+      "title": "Findings"
+    },
+    "corrective_action": {
+      "type": "string",
+      "title": "Corrective Action"
+    },
+    "follow_up_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Follow-up Date"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "title": "Completed"
+    }
+  },
+  "required": [
+    "date",
+    "inspector_name"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

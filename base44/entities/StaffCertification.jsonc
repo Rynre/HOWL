@@ -1,0 +1,124 @@
+{
+  "name": "StaffCertification",
+  "type": "object",
+  "properties": {
+    "staff_id": {
+      "type": "string",
+      "title": "Staff Member"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Staff Name"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Linked User"
+    },
+    "certification_name": {
+      "type": "string",
+      "title": "Certification Name"
+    },
+    "certification_number": {
+      "type": "string",
+      "title": "Certification Number"
+    },
+    "issue_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Issue Date"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Expiration Date"
+    },
+    "qualified_classes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Classes Qualified to Teach",
+      "default": []
+    },
+    "certificate_file_url": {
+      "type": "string",
+      "format": "file",
+      "title": "Certificate / Card Upload"
+    },
+    "last_reminded_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Last Reminder Sent"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "staff_id",
+    "staff_name",
+    "certification_name"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "data.user_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

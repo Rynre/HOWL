@@ -1,0 +1,233 @@
+{
+  "name": "StaffProfile",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "title": "Full Name"
+    },
+    "preferred_name": {
+      "type": "string",
+      "title": "Preferred Name"
+    },
+    "pronouns": {
+      "type": "string",
+      "title": "Pronouns"
+    },
+    "avatar_url": {
+      "type": "string",
+      "title": "Profile Picture"
+    },
+    "employee_id": {
+      "type": "string",
+      "title": "Employee ID"
+    },
+    "birthday": {
+      "type": "string",
+      "format": "date",
+      "title": "Birthday"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "department": {
+      "type": "string",
+      "title": "Department / Team"
+    },
+    "hire_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Hire Date"
+    },
+    "employment_status": {
+      "type": "string",
+      "enum": [
+        "Full-Time",
+        "Part-Time",
+        "Per Diem",
+        "On Leave",
+        "Probation",
+        "Suspended",
+        "Terminated"
+      ],
+      "default": "Full-Time",
+      "title": "Employment Status"
+    },
+    "manager": {
+      "type": "string",
+      "title": "Manager / Supervisor"
+    },
+    "emergency_contact": {
+      "type": "string",
+      "title": "Emergency Contact"
+    },
+    "job_level": {
+      "type": "string",
+      "enum": [
+        "Emergency Medical Response Instructor",
+        "Emergency Medical Response Instructor (Trainee)",
+        "Emergency Medical Response Instructor Trainer",
+        "Emergency Medical Response Instructor Trainer Educator",
+        "Lifeguarding Instructor",
+        "Lifeguarding Instructor (Trainee)",
+        "Lifeguarding Instructor Trainer",
+        "Lifeguarding Instructor Trainer Educator",
+        "Basic Life Support Instructor",
+        "Basic Life Support Instructor (Trainee)",
+        "Basic Life Support Instructor Trainer",
+        "Basic Life Support Instructor Trainer Educator",
+        "CPR for Professional Rescuers Instructor",
+        "CPR for Professional Rescuers Instructor (Trainee)",
+        "CPR for Professional Rescuers Instructor Trainer",
+        "CPR for Professional Rescuers Instructor Trainer Educator",
+        "First Aid/CPR/AED Instructor",
+        "First Aid/CPR/AED Instructor (Trainee)",
+        "First Aid/CPR/AED Instructor Trainer",
+        "First Aid/CPR/AED Instructor Trainer Educator",
+        "Water Safety Instructor",
+        "Water Safety Instructor (Trainee)",
+        "Water Safety Instructor Trainer",
+        "Water Safety Instructor Trainer Educator",
+        "Advanced Life Support Instructor",
+        "Advanced Life Support Instructor (Trainee)",
+        "Advanced Life Support Instructor Trainer",
+        "Advanced Life Support Instructor Trainer Educator",
+        "Pediatric Advanced Life Support Instructor",
+        "Pediatric Advanced Life Support Instructor (Trainee)",
+        "Pediatric Advanced Life Support Instructor Trainer",
+        "Pediatric Advanced Life Support Instructor Trainer Educator"
+      ],
+      "default": "Emergency Medical Response Instructor",
+      "title": "Job Level"
+    },
+    "certifications": {
+      "type": "string",
+      "title": "Certifications"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "title": "Active"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Linked User"
+    },
+    "about": {
+      "type": "string",
+      "title": "About Me"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes & Documentation"
+    },
+    "hobbies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Hobbies",
+      "default": []
+    },
+    "interests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Interests",
+      "default": []
+    },
+    "pay_rate": {
+      "type": "number",
+      "default": 0,
+      "title": "Hourly Pay Rate (USD)"
+    },
+    "name_change_request": {
+      "type": "string",
+      "title": "Requested Name Change"
+    },
+    "name_change_requested_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Name Change Requested At"
+    }
+  },
+  "required": [
+    "full_name",
+    "job_level"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

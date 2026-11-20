@@ -1,0 +1,64 @@
+<mjml>
+  <mj-head>
+    <mj-title>Finish setting up your {{role_label}} account</mj-title>
+    <mj-preview>Create your username and sign in. This link works once and expires in {{expires_hours}} hours.</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="'Albert Sans', Helvetica, Arial, sans-serif" />
+      <mj-section background-color="#ffffff" padding="0 40px" />
+      <mj-text color="#171717" font-size="15px" line-height="1.65" padding="0 0 16px" />
+      <mj-button background-color="#3ca9f5" color="#000000" border-radius="12px" font-weight="700" inner-padding="15px 30px" align="left" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#4a86b0">
+    <mj-section background-color="#3ca9f5" padding="22px 40px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6a8485a9b202a97da1d71f16/bfda8f816_logo.png" width="48px" align="left" alt="HOWL" />
+        <mj-text color="#000000" font-family="'Pacifico', Arial, sans-serif" font-size="20px" padding="10px 0 0">HOWL</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="40px 40px 8px">
+      <mj-column>
+        <mj-text font-family="'Pacifico', Arial, sans-serif" font-size="30px" line-height="1.15" padding="0 0 10px">
+          Welcome, {{full_name}}
+        </mj-text>
+        <mj-text color="#525252" font-size="16px" padding="0 0 20px">
+          You have been invited to the HOWL staff portal. Finish setting up your employee account to get your username and sign in.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="0 40px" background-color="#ffffff">
+      <mj-column background-color="#f4faff" border-radius="12px" padding="20px 22px">
+        <mj-text font-size="13px" color="#525252" padding="0 0 4px">Assigned role</mj-text>
+        <mj-text font-size="17px" font-weight="700" padding="0">{{role_label}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="26px 40px 10px">
+      <mj-column>
+        <mj-button href="{{invite_url}}">Set up my account</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="0 40px 32px">
+      <mj-column>
+        <mj-text color="#525252" font-size="13px" padding="0 0 8px">
+          This invitation link works once and expires {{expires_hours}} hours after it was sent. If it has expired, ask your administrator for a new one.
+        </mj-text>
+        <mj-text color="#525252" font-size="12px" padding="0">
+          If the button does not open, copy this address into your browser:<br />
+          <a href="{{invite_url}}" style="color:#2a7fb8; word-break:break-all;">{{invite_url}}</a>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#3ca9f5" padding="18px 40px">
+      <mj-column>
+        <mj-text color="#000000" font-size="12px" padding="0">
+          HOWL · <a href="https://redcross-flow-hq.base44.app" style="color:#000000;">redcross-flow-hq.base44.app</a>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

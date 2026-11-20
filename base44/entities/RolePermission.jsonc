@@ -1,0 +1,106 @@
+{
+  "name": "RolePermission",
+  "type": "object",
+  "properties": {
+    "role_key": {
+      "type": "string",
+      "title": "Role"
+    },
+    "page_key": {
+      "type": "string",
+      "title": "Page"
+    },
+    "can_view": {
+      "type": "boolean",
+      "default": false,
+      "title": "Can View"
+    },
+    "can_create": {
+      "type": "boolean",
+      "default": false,
+      "title": "Can Create"
+    },
+    "can_edit": {
+      "type": "boolean",
+      "default": false,
+      "title": "Can Edit"
+    },
+    "can_delete": {
+      "type": "boolean",
+      "default": false,
+      "title": "Can Delete"
+    }
+  },
+  "required": [
+    "role_key",
+    "page_key"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

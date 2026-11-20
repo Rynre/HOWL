@@ -1,0 +1,141 @@
+{
+  "name": "PublicBooking",
+  "type": "object",
+  "properties": {
+    "customer_name": {
+      "type": "string",
+      "title": "Customer Name"
+    },
+    "customer_email": {
+      "type": "string",
+      "format": "email",
+      "title": "Customer Email"
+    },
+    "customer_phone": {
+      "type": "string",
+      "title": "Customer Phone"
+    },
+    "offering_type": {
+      "type": "string",
+      "enum": [
+        "class",
+        "service"
+      ],
+      "default": "class",
+      "title": "Offering Type"
+    },
+    "offering_id": {
+      "type": "string",
+      "title": "Offering ID"
+    },
+    "offering_name": {
+      "type": "string",
+      "title": "Offering Name"
+    },
+    "preferred_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Preferred Date"
+    },
+    "preferred_time": {
+      "type": "string",
+      "title": "Preferred Time"
+    },
+    "party_size": {
+      "type": "number",
+      "default": 1,
+      "title": "Party Size"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "quoted",
+        "confirmed",
+        "cancelled"
+      ],
+      "default": "quoted",
+      "title": "Status"
+    },
+    "quote_id": {
+      "type": "string",
+      "title": "Linked Quote"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Linked User"
+    },
+    "ip_hash": {
+      "type": "string",
+      "title": "Client Key (hashed)"
+    }
+  },
+  "required": [
+    "customer_name",
+    "customer_email",
+    "offering_type",
+    "offering_id"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "name": "IncidentReport",
+  "type": "object",
+  "properties": {
+    "report_type": {
+      "type": "string",
+      "enum": [
+        "incident",
+        "injury",
+        "emergency",
+        "equipment_problem"
+      ],
+      "default": "incident",
+      "title": "Report Type"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "default": "medium",
+      "title": "Severity"
+    },
+    "date_time": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Date & Time"
+    },
+    "location": {
+      "type": "string",
+      "title": "Location"
+    },
+    "involved_persons": {
+      "type": "string",
+      "title": "Involved Persons"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "in_progress",
+        "resolved",
+        "closed"
+      ],
+      "default": "open",
+      "title": "Status"
+    },
+    "corrective_action": {
+      "type": "string",
+      "title": "Corrective Action"
+    },
+    "follow_up_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "pending",
+        "completed"
+      ],
+      "default": "none",
+      "title": "Follow-up Status"
+    },
+    "follow_up_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Follow-up Date"
+    },
+    "follow_up_notes": {
+      "type": "string",
+      "title": "Follow-up Notes"
+    },
+    "reported_by_name": {
+      "type": "string",
+      "title": "Reported By"
+    }
+  },
+  "required": [
+    "report_type",
+    "date_time",
+    "description"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

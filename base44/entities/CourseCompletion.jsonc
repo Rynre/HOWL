@@ -1,0 +1,106 @@
+{
+  "name": "CourseCompletion",
+  "type": "object",
+  "properties": {
+    "staff_id": {
+      "type": "string",
+      "title": "Staff Member"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Staff Name"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Linked User"
+    },
+    "class_type_id": {
+      "type": "string",
+      "title": "Course / Class Type"
+    },
+    "class_type_name": {
+      "type": "string",
+      "title": "Course Name"
+    },
+    "completion_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Completion Date"
+    },
+    "certificate_file_url": {
+      "type": "string",
+      "format": "file",
+      "title": "Completion Certificate Upload"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "staff_id",
+    "staff_name",
+    "completion_date"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "data.user_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

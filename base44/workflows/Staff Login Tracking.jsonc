@@ -1,0 +1,44 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "app_user_auth",
+      "events": [
+        "login",
+        "signup"
+      ]
+    }
+  },
+  "name": "Staff Login Tracking",
+  "description": "Records each staff sign-in (and sign-up) as a LoginEvent so admins can view login activity.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "staff_login_tracking",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "record_login": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "recordLoginEvent",
+            "args": {
+              "user_id": "${ .trigger.user_id }",
+              "email": "${ .trigger.email }",
+              "role": "${ .trigger.role }",
+              "auth_method": "${ .trigger.auth_method }",
+              "event_type": "${ .trigger.event_type }",
+              "occurred_at": "${ .trigger.occurred_at }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Record login event"
+          }
+        }
+      }
+    ]
+  }
+}

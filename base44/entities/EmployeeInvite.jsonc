@@ -1,0 +1,110 @@
+{
+  "name": "EmployeeInvite",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "title": "Invitation Token"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Employee Email"
+    },
+    "full_name": {
+      "type": "string",
+      "title": "Employee Name"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "instructor",
+        "admin",
+        "owner"
+      ],
+      "default": "instructor",
+      "title": "Assigned Role"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+    },
+    "used_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Used At"
+    },
+    "username": {
+      "type": "string",
+      "title": "Username Created"
+    },
+    "invited_by_name": {
+      "type": "string",
+      "title": "Invited By"
+    }
+  },
+  "required": [
+    "token",
+    "email",
+    "expires_at"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

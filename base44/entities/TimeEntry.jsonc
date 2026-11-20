@@ -1,0 +1,193 @@
+{
+  "name": "TimeEntry",
+  "type": "object",
+  "properties": {
+    "staff_id": {
+      "type": "string",
+      "title": "Staff"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Staff Name"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Linked User"
+    },
+    "scheduled_class_id": {
+      "type": "string",
+      "title": "Scheduled Class"
+    },
+    "clock_in": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Clock In"
+    },
+    "clock_out": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Clock Out"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "working",
+        "on_break",
+        "on_lunch",
+        "clocked_out"
+      ],
+      "default": "working",
+      "title": "Status"
+    },
+    "break_start": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Break Start"
+    },
+    "break_end": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Break End"
+    },
+    "lunch_start": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Lunch Start"
+    },
+    "lunch_end": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Lunch End"
+    },
+    "total_break_minutes": {
+      "type": "number",
+      "default": 0,
+      "title": "Total Break Minutes"
+    },
+    "total_lunch_minutes": {
+      "type": "number",
+      "default": 0,
+      "title": "Total Lunch Minutes"
+    },
+    "approval_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "title": "Approval Status"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Approved At"
+    },
+    "clock_in_lat": {
+      "type": "number",
+      "title": "Clock-in Latitude"
+    },
+    "clock_in_lng": {
+      "type": "number",
+      "title": "Clock-in Longitude"
+    },
+    "clock_in_location": {
+      "type": "string",
+      "title": "Clock-in Location Label"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "staff_id",
+    "staff_name",
+    "clock_in"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "Schedule Notifications",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 * * *",
+      "one_time_date": null,
+      "timezone": "America/Chicago",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Daily email to each staff member with their upcoming shifts and classes for the next 2 days, plus an admin digest of upcoming shifts.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "schedule_notifications",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "notify": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendScheduleNotifications"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send schedule notifications"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "Schedule Change Notifications",
+  "description": "Notifies the assigned instructor when a scheduled class is created or updated (push + email)",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "schedule_change_notifications",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "notify_instructor": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "notifyScheduleChange",
+            "args": {
+              "class_id": "${ .trigger.entity_id }",
+              "event_type": "${ .trigger.event_type }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Notify instructor",
+            "description": "Push + email the assigned instructor"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create",
+        "update"
+      ],
+      "entity_name": "ScheduledClass"
+    }
+  }
+}

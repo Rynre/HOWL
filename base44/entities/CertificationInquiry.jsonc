@@ -1,0 +1,112 @@
+{
+  "name": "CertificationInquiry",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "title": "Full Name"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email Address"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone Number"
+    },
+    "inquiry": {
+      "type": "string",
+      "title": "Description / Inquiry"
+    },
+    "add_ons": {
+      "type": "string",
+      "title": "Optional Add-ons"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "in_progress",
+        "closed"
+      ],
+      "default": "new",
+      "title": "Status"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Linked User"
+    },
+    "ip_hash": {
+      "type": "string",
+      "title": "Client Key (hashed)"
+    },
+    "converted_quote_id": {
+      "type": "string",
+      "title": "Converted Booking / Quote"
+    }
+  },
+  "required": [
+    "full_name",
+    "email",
+    "inquiry"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

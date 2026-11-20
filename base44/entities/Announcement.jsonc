@@ -1,0 +1,142 @@
+{
+  "name": "Announcement",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "body": {
+      "type": "string",
+      "title": "Body"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "company",
+        "department",
+        "training",
+        "safety",
+        "policy"
+      ],
+      "default": "company",
+      "title": "Category"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "important",
+        "urgent"
+      ],
+      "default": "normal",
+      "title": "Priority"
+    },
+    "requires_acknowledgment": {
+      "type": "boolean",
+      "default": false,
+      "title": "Requires Acknowledgment"
+    },
+    "target_audience": {
+      "type": "string",
+      "enum": [
+        "all",
+        "department",
+        "role"
+      ],
+      "default": "all",
+      "title": "Target Audience"
+    },
+    "target_value": {
+      "type": "string",
+      "title": "Target Value (department or role)"
+    },
+    "created_by_name": {
+      "type": "string",
+      "title": "Posted By"
+    },
+    "pinned": {
+      "type": "boolean",
+      "default": false,
+      "title": "Pinned"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+    }
+  },
+  "required": [
+    "title",
+    "body",
+    "category"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

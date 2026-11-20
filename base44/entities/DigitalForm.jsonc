@@ -1,0 +1,167 @@
+{
+  "name": "DigitalForm",
+  "type": "object",
+  "properties": {
+    "form_type": {
+      "type": "string",
+      "enum": [
+        "acknowledgment",
+        "incident_report",
+        "training_evaluation",
+        "performance_review",
+        "equipment_checkout",
+        "inspection"
+      ],
+      "default": "acknowledgment",
+      "title": "Form Type"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "assigned_to_id": {
+      "type": "string",
+      "title": "Assigned To (Staff ID)"
+    },
+    "assigned_to_name": {
+      "type": "string",
+      "title": "Assigned To (Name)"
+    },
+    "submitted_by_name": {
+      "type": "string",
+      "title": "Submitted By"
+    },
+    "submitted_by_id": {
+      "type": "string",
+      "title": "Submitted By (User ID)"
+    },
+    "form_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Form Date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "submitted",
+        "acknowledged",
+        "rejected"
+      ],
+      "default": "draft",
+      "title": "Status"
+    },
+    "body": {
+      "type": "string",
+      "title": "Body / Responses"
+    },
+    "acknowledgment_statement": {
+      "type": "string",
+      "title": "Acknowledgment Statement"
+    },
+    "signature_text": {
+      "type": "string",
+      "title": "Typed Signature"
+    },
+    "signature_image_url": {
+      "type": "string",
+      "title": "Drawn Signature URL"
+    },
+    "signed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Signed At"
+    },
+    "signed_by": {
+      "type": "string",
+      "title": "Signed By"
+    },
+    "document_url": {
+      "type": "string",
+      "title": "Document URL"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "form_type",
+    "title",
+    "form_date"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "data.submitted_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "data.submitted_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

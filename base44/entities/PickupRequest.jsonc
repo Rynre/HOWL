@@ -1,0 +1,146 @@
+{
+  "name": "PickupRequest",
+  "type": "object",
+  "properties": {
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "class",
+        "shift"
+      ],
+      "default": "class",
+      "title": "Schedule Item Type"
+    },
+    "item_id": {
+      "type": "string",
+      "title": "Schedule Item"
+    },
+    "item_title": {
+      "type": "string",
+      "title": "Item Title"
+    },
+    "item_start_time": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts"
+    },
+    "item_location": {
+      "type": "string",
+      "title": "Location"
+    },
+    "requester_id": {
+      "type": "string",
+      "title": "Requested By (User)"
+    },
+    "requester_name": {
+      "type": "string",
+      "title": "Requested By"
+    },
+    "staff_id": {
+      "type": "string",
+      "title": "Staff Profile"
+    },
+    "note": {
+      "type": "string",
+      "title": "Note"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "declined"
+      ],
+      "default": "pending",
+      "title": "Status"
+    },
+    "reviewed_by_name": {
+      "type": "string",
+      "title": "Reviewed By"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Reviewed At"
+    }
+  },
+  "required": [
+    "item_type",
+    "item_id",
+    "requester_id"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}

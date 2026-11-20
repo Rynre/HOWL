@@ -1,0 +1,90 @@
+{
+  "name": "LoginGuard",
+  "type": "object",
+  "properties": {
+    "username": {
+      "type": "string",
+      "title": "Username"
+    },
+    "failed_count": {
+      "type": "number",
+      "default": 0,
+      "title": "Failed Attempts"
+    },
+    "locked_until": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Locked Until"
+    },
+    "last_failure_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Failure At"
+    },
+    "last_ip_hash": {
+      "type": "string",
+      "title": "Last Client Key (hashed)"
+    }
+  },
+  "required": [
+    "username"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "owner"
+          }
+        }
+      ]
+    }
+  }
+}
