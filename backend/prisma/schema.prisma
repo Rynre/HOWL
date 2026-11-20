@@ -1023,7 +1023,7 @@ model ScheduledClass {
   created_by_id    String?
   class_type_id    String
   class_type_name  String?
-  instructor_id    String
+  instructor_id    String?
   instructor_name  String?
   start_time       DateTime             @db.Timestamptz(6)
   end_time         DateTime?            @db.Timestamptz(6)
@@ -1034,7 +1034,7 @@ model ScheduledClass {
   quote_id         String?
 
   classType            ClassType             @relation(fields: [class_type_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  instructor           StaffProfile          @relation("ScheduledClassInstructor", fields: [instructor_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  instructor           StaffProfile?         @relation("ScheduledClassInstructor", fields: [instructor_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
   quote                Quote?                @relation(fields: [quote_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
   cancellationRequests CancellationRequest[]
   timeEntries          TimeEntry[]
@@ -1054,7 +1054,7 @@ model Shift {
   created_date  DateTime    @default(now()) @db.Timestamptz(6)
   updated_date  DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
   created_by_id String?
-  staff_id      String
+  staff_id      String?
   staff_name    String
   title         String?
   start_time    DateTime    @db.Timestamptz(6)
@@ -1063,7 +1063,7 @@ model Shift {
   status        ShiftStatus @default(scheduled)
   notes         String?
 
-  staffProfile StaffProfile @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  staffProfile StaffProfile? @relation(fields: [staff_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([start_time])
   @@index([staff_id, start_time])

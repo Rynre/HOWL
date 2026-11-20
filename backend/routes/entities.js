@@ -5,34 +5,312 @@ const prisma = require('../prisma');
 const router = express.Router();
 
 const MODEL_MAP = {
-  StaffProfile: 'staffProfile',
-  CustomRole: 'customRole',
+  Announcement: 'announcement',
+  AnnouncementRead: 'announcementRead',
+  Availability: 'availability',
+  CancellationRequest: 'cancellationRequest',
+  CertificationInquiry: 'certificationInquiry',
   ClassType: 'classType',
-  ScheduledClass: 'scheduledClass'
+  Conversation: 'conversation',
+  CourseCompletion: 'courseCompletion',
+  CourseProgress: 'courseProgress',
+  CustomRole: 'customRole',
+  DigitalForm: 'digitalForm',
+  EmergencyContact: 'emergencyContact',
+  EmergencyProcedure: 'emergencyProcedure',
+  EmployeeInvite: 'employeeInvite',
+  Equipment: 'equipment',
+  IncidentReport: 'incidentReport',
+  LedgerEntry: 'ledgerEntry',
+  LoginAlias: 'loginAlias',
+  LoginEvent: 'loginEvent',
+  Meeting: 'meeting',
+  Message: 'message',
+  PickupRequest: 'pickupRequest',
+  PublicBooking: 'publicBooking',
+  PublicService: 'publicService',
+  Quote: 'quote',
+  RolePermission: 'rolePermission',
+  SafetyInspection: 'safetyInspection',
+  ScheduledClass: 'scheduledClass',
+  Shift: 'shift',
+  StaffCertification: 'staffCertification',
+  StaffProfile: 'staffProfile',
+  TimeEntry: 'timeEntry',
+  TimeOffRequest: 'timeOffRequest',
+  TrainingItem: 'trainingItem'
 };
 
 const ENUM_VALUE_MAPPINGS = {
   employment_status: {
     'Full-Time': 'Full_Time',
     'Part-Time': 'Part_Time',
-    Contractor: 'Contractor',
-    Inactive: 'Inactive'
+    'Per Diem': 'Per_Diem',
+    'On Leave': 'On_Leave',
+    Probation: 'Probation',
+    Suspended: 'Suspended',
+    Terminated: 'Terminated'
   },
-  job_level: {
-    'Emergency Medical Response Instructor': 'EmergencyMedicalResponseInstructor',
-    Instructor: 'Instructor'
-  }
+  job_level: Object.fromEntries(
+    Object.entries({
+      'Emergency Medical Response Instructor': 'EmergencyMedicalResponseInstructor',
+      'Lifeguarding Instructor': 'LifeguardingInstructor',
+      'Basic Life Support Instructor': 'BasicLifeSupportInstructor',
+      'CPR for Professional Rescuers Instructor': 'CPRForProfessionalRescuersInstructor',
+      'First Aid/CPR/AED Instructor': 'FirstAidCPRAEDInstructor',
+      'Water Safety Instructor': 'WaterSafetyInstructor',
+      'Advanced Life Support Instructor': 'AdvancedLifeSupportInstructor',
+      'Pediatric Advanced Life Support Instructor': 'PediatricAdvancedLifeSupportInstructor'
+    }).flatMap(([label, prismaValue]) => [
+      [label, prismaValue],
+      [`${label} (Trainee)`, `${prismaValue}Trainee`],
+      [`${label} Trainer`, `${prismaValue}Trainer`],
+      [`${label} Trainer Educator`, `${prismaValue}TrainerEducator`]
+    ])
+  )
 };
+
+const CLIENT_ENUM_VALUE_MAPPINGS = Object.fromEntries(
+  Object.entries(ENUM_VALUE_MAPPINGS).map(([field, mappings]) => [
+    field,
+    Object.fromEntries(
+      Object.entries(mappings).map(([label, prismaValue]) => [prismaValue, label])
+    )
+  ])
+);
+
+const DATE_ONLY_FIELDS = new Set([
+  'completion_date',
+  'form_date',
+  'follow_up_date',
+  'date',
+  'preferred_date',
+  'issue_date',
+  'expiration_date',
+  'last_reminded_date',
+  'birthday',
+  'hire_date',
+  'start_date',
+  'end_date'
+]);
+
+const DATE_TIME_FIELDS = new Set([
+  'acknowledged_at',
+  'approved_at',
+  'break_end',
+  'break_start',
+  'class_start_time',
+  'clock_in',
+  'clock_out',
+  'date_time',
+  'decided_at',
+  'end_time',
+  'expires_at',
+  'item_start_time',
+  'last_failure_at',
+  'last_message_at',
+  'lunch_end',
+  'lunch_start',
+  'locked_until',
+  'name_change_requested_at',
+  'occurred_at',
+  'read_at',
+  'reviewed_at',
+  'sent_at',
+  'signed_at',
+  'start_time',
+  'used_at'
+]);
+
+const SEPARATE_DATE_TIME_MODELS = new Set([
+  'meeting',
+  'scheduledClass',
+  'shift'
+]);
+
+class EntityValidationError extends Error {}
+
+function normalizeDateValue(field, value) {
+  if (!DATE_ONLY_FIELDS.has(field) || typeof value !== 'string') return value;
+
+  const date = normalizeDatePart(value);
+  if (!date) return value;
+
+  const dateTime = new Date(`${date}T00:00:00.000Z`);
+  if (
+    Number.isNaN(dateTime.getTime()) ||
+    dateTime.toISOString().slice(0, 10) !== date
+  ) {
+    throw new EntityValidationError(`Invalid ${field} date`);
+  }
+
+  return dateTime.toISOString();
+}
+
+function normalizeDatePart(value) {
+  if (typeof value !== 'string') return null;
+
+  const isoMatch = value.match(/^(\d{4}-\d{2}-\d{2})(?:T.*)?$/);
+  if (isoMatch) return isoMatch[1];
+
+  const usMatch = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!usMatch) return null;
+
+  return `${usMatch[3]}-${usMatch[1].padStart(2, '0')}-${usMatch[2].padStart(2, '0')}`;
+}
+
+function normalizeTimePart(value) {
+  const match = value.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+  if (!match) return null;
+
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const seconds = Number(match[3] || 0);
+  const meridiem = match[4]?.toUpperCase();
+
+  if (minutes > 59 || seconds > 59) return null;
+
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return null;
+    hours = (hours % 12) + (meridiem === 'PM' ? 12 : 0);
+  } else if (hours > 23) {
+    return null;
+  }
+
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function combineDateAndTime(dateValue, timeValue, field) {
+  const date = normalizeDatePart(dateValue);
+  const time = normalizeTimePart(timeValue);
+
+  if (!date || !time) {
+    throw new EntityValidationError(`Invalid ${field}; provide a valid date and time`);
+  }
+
+  const dateTime = new Date(`${date}T${time}.000Z`);
+  if (
+    Number.isNaN(dateTime.getTime()) ||
+    dateTime.toISOString().slice(0, 10) !== date
+  ) {
+    throw new EntityValidationError(`Invalid ${field}; provide a valid date and time`);
+  }
+
+  return dateTime.toISOString();
+}
+
+function normalizeDateTimeValue(field, value, data) {
+  if (!DATE_TIME_FIELDS.has(field) || typeof value !== 'string' || value === '') {
+    return value;
+  }
+
+  const localDateTime = value.match(/^(\d{4}-\d{2}-\d{2})T(.+)$/);
+  if (localDateTime) {
+    const dateTimeValue = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value)
+      ? value
+      : `${value}Z`;
+    const dateTime = new Date(dateTimeValue);
+
+    if (Number.isNaN(dateTime.getTime())) {
+      throw new EntityValidationError(`Invalid ${field} DateTime`);
+    }
+
+    return dateTime.toISOString();
+  }
+
+  const separateDateTime = value.match(/^(\d{1,2}\/\d{1,2}\/\d{4})\s+(.+)$/);
+  if (separateDateTime) {
+    return combineDateAndTime(separateDateTime[1], separateDateTime[2], field);
+  }
+
+  if (/^\d{1,2}:\d{2}/.test(value)) {
+    return combineDateAndTime(
+      data.date || data.start_date || data.preferred_date,
+      value,
+      field
+    );
+  }
+
+  return value;
+}
+
+function normalizeDateTimeValues(data, modelName) {
+  for (const [field, value] of Object.entries(data)) {
+    data[field] = normalizeDateTimeValue(field, value, data);
+  }
+
+  if (SEPARATE_DATE_TIME_MODELS.has(modelName)) {
+    delete data.date;
+  }
+}
 
 function normalizeEnumValues(data) {
   for (const [field, mappings] of Object.entries(ENUM_VALUE_MAPPINGS)) {
-    if (
-      Object.prototype.hasOwnProperty.call(data, field) &&
-      Object.prototype.hasOwnProperty.call(mappings, data[field])
-    ) {
+    if (!Object.prototype.hasOwnProperty.call(data, field)) continue;
+
+    if (Object.prototype.hasOwnProperty.call(mappings, data[field])) {
       data[field] = mappings[data[field]];
+    } else if (!Object.values(mappings).includes(data[field])) {
+      throw new EntityValidationError(
+        `Invalid ${field} value. Expected one of: ${Object.keys(mappings).join(', ')}`
+      );
     }
   }
+}
+
+function serializeRecord(record, modelName) {
+  const serialized = { ...record };
+
+  if (modelName === 'scheduledClass' && serialized.instructor_id === null) {
+    serialized.instructor_id = 'unassigned';
+  }
+  if (modelName === 'shift' && serialized.staff_id === null) {
+    serialized.staff_id = 'unassigned';
+  }
+
+  for (const [field, mappings] of Object.entries(CLIENT_ENUM_VALUE_MAPPINGS)) {
+    if (
+      Object.prototype.hasOwnProperty.call(serialized, field) &&
+      Object.prototype.hasOwnProperty.call(mappings, serialized[field])
+    ) {
+      serialized[field] = mappings[serialized[field]];
+    }
+  }
+
+  for (const [field, value] of Object.entries(serialized)) {
+    if (DATE_ONLY_FIELDS.has(field) && value instanceof Date) {
+      serialized[field] = value.toISOString().slice(0, 10);
+    }
+  }
+
+  return serialized;
+}
+
+function sanitizePayload(data, modelName, create = false) {
+  const sanitized = { ...data };
+
+  for (const [key, value] of Object.entries(sanitized)) {
+    if (value === '') {
+      sanitized[key] = null;
+    } else {
+      sanitized[key] = normalizeDateValue(key, value);
+    }
+  }
+
+  if (create && !sanitized.id) {
+    sanitized.id = crypto.randomUUID();
+  }
+
+  if (modelName === 'scheduledClass' && sanitized.instructor_id === 'unassigned') {
+    sanitized.instructor_id = null;
+  }
+  if (modelName === 'shift' && sanitized.staff_id === 'unassigned') {
+    sanitized.staff_id = null;
+  }
+
+  normalizeDateTimeValues(sanitized, modelName);
+  normalizeEnumValues(sanitized);
+  return sanitized;
 }
 
 router.get('/:entity', async (req, res) => {
@@ -81,15 +359,15 @@ if (req.query.filter) {
       ) {
         if ('$in' in value) {
           where[key] = {
-            in: value.$in
+            in: value.$in.map((item) => normalizeDateValue(key, item))
           };
         } else if ('$gte' in value) {
           where[key] = {
-            gte: value.$gte
+            gte: normalizeDateValue(key, value.$gte)
           };
         }
       } else {
-        where[key] = value;
+        where[key] = normalizeDateValue(key, value);
       }
     }
   } catch (err) {
@@ -105,8 +383,9 @@ if (req.query.filter) {
       orderBy
     });
 
-    res.json(records);
+    res.json(records.map((record) => serializeRecord(record, modelName)));
   } catch (error) {
+    console.error('LIST ENTITY ERROR', error);
     res.status(500).json({
       error: error.message
     });
@@ -123,33 +402,110 @@ router.post('/:entity', async (req, res) => {
       });
     }
 
-    const data = {
-      id: crypto.randomUUID(),
-      ...req.body
-    };
-
-    for (const [key, value] of Object.entries(data)) {
-      if (value === '') {
-        data[key] = null;
-      }
-    }
-
-    normalizeEnumValues(data);
+    const data = sanitizePayload(req.body, modelName, true);
 
     const record = await prisma[modelName].create({
       data
     });
 
-    res.status(201).json(record);
+    res.status(201).json(serializeRecord(record, modelName));
   } catch (error) {
   console.error('CREATE ERROR');
   console.error(error);
 
-  res.status(500).json({
+  res.status(error instanceof EntityValidationError ? 400 : 500).json({
     error: error.message,
     stack: error.stack
   });
 }
+});
+
+router.post('/:entity/bulk', async (req, res) => {
+  try {
+    const modelName = MODEL_MAP[req.params.entity];
+
+    if (!modelName) {
+      return res.status(404).json({
+        error: 'Unknown entity'
+      });
+    }
+
+    if (
+      !Array.isArray(req.body) ||
+      req.body.some((record) => !record || typeof record !== 'object' || Array.isArray(record))
+    ) {
+      return res.status(400).json({
+        error: 'Expected an array of entity records'
+      });
+    }
+
+    if (req.body.length === 0) {
+      return res.status(201).json([]);
+    }
+
+    const records = await prisma.$transaction(
+      req.body.map((record) =>
+        prisma[modelName].create({
+          data: sanitizePayload(record, modelName, true)
+        })
+      )
+    );
+
+    res.status(201).json(records.map((record) => serializeRecord(record, modelName)));
+  } catch (error) {
+    console.error('BULK CREATE ENTITY ERROR', error);
+    res.status(error instanceof EntityValidationError ? 400 : 500).json({
+      error: error.message
+    });
+  }
+});
+
+router.patch('/:entity/bulk', async (req, res) => {
+  try {
+    const modelName = MODEL_MAP[req.params.entity];
+
+    if (!modelName) {
+      return res.status(404).json({
+        error: 'Unknown entity'
+      });
+    }
+
+    if (
+      !Array.isArray(req.body) ||
+      req.body.some(
+        (record) =>
+          !record ||
+          typeof record !== 'object' ||
+          Array.isArray(record) ||
+          typeof record.id !== 'string' ||
+          record.id.length === 0
+      )
+    ) {
+      return res.status(400).json({
+        error: 'Expected an array of entity records with an id'
+      });
+    }
+
+    if (req.body.length === 0) {
+      return res.json([]);
+    }
+
+    const records = await prisma.$transaction(
+      req.body.map(({ id, ...data }) =>
+        prisma[modelName].update({
+          where: { id },
+          data: sanitizePayload(data, modelName)
+        })
+      )
+    );
+
+    res.json(records.map((record) => serializeRecord(record, modelName)));
+  } catch (error) {
+    console.error('BULK UPDATE ENTITY ERROR', error);
+    res.status(error instanceof EntityValidationError ? 400 : 500).json({
+      error: error.message
+    });
+  }
 });
 
 router.patch('/:entity/:id', async (req, res) => {
@@ -162,8 +518,7 @@ router.patch('/:entity/:id', async (req, res) => {
       });
     }
 
-    const data = { ...req.body };
-    normalizeEnumValues(data);
+    const data = sanitizePayload(req.body, modelName);
 
     const record = await prisma[modelName].update({
       where: {
@@ -172,9 +527,10 @@ router.patch('/:entity/:id', async (req, res) => {
       data
     });
 
-    res.json(record);
+    res.json(serializeRecord(record, modelName));
   } catch (error) {
-    res.status(500).json({
+    console.error('UPDATE ENTITY ERROR', error);
+    res.status(error instanceof EntityValidationError ? 400 : 500).json({
       error: error.message
     });
   }
@@ -200,6 +556,7 @@ router.delete('/:entity/:id', async (req, res) => {
       success: true
     });
   } catch (error) {
+    console.error('DELETE ENTITY ERROR', error);
     res.status(500).json({
       error: error.message
     });

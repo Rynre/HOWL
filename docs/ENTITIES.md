@@ -157,6 +157,9 @@ Required: `class_type_id`, `instructor_id`, `start_time`. Fields: `class_type_id
 `class_type_name`, `instructor_id` → StaffProfile, `instructor_name`, `start_time`, `end_time`,
 `location` (default "Main Training Center"), `status` enum (scheduled, completed, cancelled),
 `attendance_count` (number), `notes`, `quote_id` → Quote.
+
+In the self-hosted schema, unassigned classes and shifts store a null staff relation; the entity
+API serializes that null back to the `unassigned` sentinel used by the schedule UI.
 Triggers the **Schedule Change Notifications** workflow on create and update.
 
 ### `Shift` — a staff shift

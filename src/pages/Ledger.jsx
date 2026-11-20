@@ -15,6 +15,11 @@ import { useAuth } from '@/lib/AuthContext';
 import { readRolePreview } from '@/lib/rolePreview';
 import usePageAccess from '@/hooks/usePageAccess';
 
+const numericAmount = (value) => {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount : 0;
+};
+
 export default function Ledger() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,8 +61,8 @@ export default function Ledger() {
   }, [entries, staffFilter, isAdmin]);
 
   const totals = useMemo(() => {
-    const income = scoped.filter((e) => e.type === 'income').reduce((s, e) => s + (e.amount || 0), 0);
-    const expenses = scoped.filter((e) => e.type === 'expense').reduce((s, e) => s + (e.amount || 0), 0);
+    const income = scoped.filter((e) => e.type === 'income').reduce((s, e) => s + numericAmount(e.amount), 0);
+    const expenses = scoped.filter((e) => e.type === 'expense').reduce((s, e) => s + numericAmount(e.amount), 0);
     return { income, expenses, net: income - expenses };
   }, [scoped]);
 
@@ -217,7 +222,7 @@ export default function Ledger() {
               </div>
               <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
                 <span className={`text-sm font-semibold ${e.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
-                  {e.type === 'income' ? '+' : '-'}${(e.amount || 0).toLocaleString()}
+                  {e.type === 'income' ? '+' : '-'}${numericAmount(e.amount).toLocaleString()}
                 </span>
                 {canEdit && <Button variant="ghost" size="sm" onClick={() => openEdit(e)}><Pencil className="w-3.5 h-3.5" /></Button>}
                 {canDelete && <Button variant="ghost" size="sm" onClick={() => remove(e)} className="text-red-600 hover:bg-red-50"><Trash2 className="w-3.5 h-3.5" /></Button>}

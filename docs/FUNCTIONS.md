@@ -20,6 +20,17 @@ Shared helpers live in `base44/shared/` and are imported by several functions:
 ordinary logic. Descriptions below reflect the current implementation; each `entry.ts` is the
 source of truth.
 
+The self-hosted Express handlers for `issueFormToken`, `createCertificationInquiry`,
+`getPublicCatalog`, `getPublicInstructors`, `getStaffDirectory`, and `getPendingSetup` are in
+`../backend/routes/functions.js`. The public form handlers use Prisma-backed token consumption
+and submission limits; catalog and directory handlers read their active Prisma records and return
+frontend-compatible shapes. `getPendingSetup` currently reports no pending setup for the
+temporary local developer account.
+
+Account-management handlers such as `listAppUsers` and `setUserRole` remain unavailable while the
+backend has no authenticated request context; do not expose persisted user records through the
+current development auth bypass.
+
 ---
 
 ## Authentication & account

@@ -185,16 +185,16 @@ export default function ClassCatalog() {
               <div className="mt-3 pt-3 border-t border-neutral-100 space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-neutral-500">Base Cost (RC)</span>
-                  <span className="text-xs font-medium text-neutral-700">${(c.base_cost ?? 0).toFixed(2)}</span>
+                  <span className="text-xs font-medium text-neutral-700">${Number(c.base_cost ?? 0).toFixed(2)}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-neutral-500 font-medium">Our Price</span>
-                  <span className="text-sm font-bold text-green-700">${(c.price ?? 0).toFixed(2)}</span>
+                  <span className="text-sm font-bold text-green-700">${Number(c.price ?? 0).toFixed(2)}</span>
                 </div>
-                {(c.price ?? 0) > (c.base_cost ?? 0) && (
+                {Number(c.price ?? 0) > Number(c.base_cost ?? 0) && (
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] text-neutral-400">Margin</span>
-                    <span className="text-[11px] text-blue-600 font-medium">+${((c.price ?? 0) - (c.base_cost ?? 0)).toFixed(2)}</span>
+                    <span className="text-[11px] text-blue-600 font-medium">+${(Number(c.price ?? 0) - Number(c.base_cost ?? 0)).toFixed(2)}</span>
                   </div>
                 )}
               </div>
