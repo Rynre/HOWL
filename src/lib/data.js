@@ -13,7 +13,7 @@
 // and must never be queued (a queued sign-in would be a security problem).
 //
 // See docs/ARCHITECTURE.md ("Data") and docs/MIGRATION_MAP.md §2.
-import { base44 as sdk } from '@/api/base44Client';
+import { selfHostedClient as sdk } from '@/api/selfHostedClient';
 import * as repo from '@/lib/offline/repo';
 
 function adapter(entity) {

@@ -51,9 +51,16 @@ export default function Login() {
         );
         return;
       }
-      setError("Sign-in is temporarily unavailable. Please try again.");
-    } catch {
-      setError("Sign-in is temporarily unavailable. Please try again.");
+      
+             setError("Sign-in is temporarily unavailable. Please try again.");
+    } catch (error) {
+      console.error('LOGIN ERROR:', error);
+
+      setError(
+        `Sign-in is temporarily unavailable: ${
+          error?.message || error
+        }`
+      );
     } finally {
       setLoading(false);
     }

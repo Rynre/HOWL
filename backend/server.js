@@ -11,6 +11,7 @@ const statsRoutes = require('./routes/stats');
 const classRoutes = require('./routes/classes');
 const scheduleRoutes = require('./routes/schedules');
 const entityRoutes = require('./routes/entities');
+const functionRoutes = require('./routes/functions');
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use('/api/stats', statsRoutes);
 app.use('/api/class-types', classRoutes);
 app.use('/api/scheduled-classes', scheduleRoutes);
 app.use('/entities', entityRoutes);
+app.use('/functions', functionRoutes);
 
 // Health check
 app.get('/health', async (req, res) => {

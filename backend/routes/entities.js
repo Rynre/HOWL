@@ -42,15 +42,37 @@ router.get('/:entity', async (req, res) => {
 
     let where = {};
 
-    if (req.query.filter) {
-      try {
-        where = JSON.parse(req.query.filter);
-      } catch (err) {
-        return res.status(400).json({
-          error: 'Invalid filter JSON'
-        });
+if (req.query.filter) {
+  try {
+    const rawFilter = JSON.parse(req.query.filter);
+
+    where = {};
+
+    for (const [key, value] of Object.entries(rawFilter)) {
+      if (
+        value &&
+        typeof value === 'object' &&
+        !Array.isArray(value)
+      ) {
+        if ('$in' in value) {
+          where[key] = {
+            in: value.$in
+          };
+        } else if ('$gte' in value) {
+          where[key] = {
+            gte: value.$gte
+          };
+        }
+      } else {
+        where[key] = value;
       }
     }
+  } catch (err) {
+    return res.status(400).json({
+      error: 'Invalid filter JSON'
+    });
+  }
+}
 
     const records = await prisma[modelName].findMany({
       where,

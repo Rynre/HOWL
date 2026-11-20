@@ -49,14 +49,12 @@ export default function Staff() {
   const [viewing, setViewing] = useState(null);
 
   const loadStaff = async () => {
-  setLoading(true);
+    setLoading(true);
 
-  try {
-  const response = await fetch('http://localhost:3001/api/staff-profiles');
+    try {
+      const data = await base44.entities.StaffProfile.list();
 
-  const data = await response.json();
-
-  setStaff(data || []);
+      setStaff(data || []);
 
   try {
     const c = await base44.entities.StaffCertification.list('-created_date', 5000);
