@@ -20,7 +20,43 @@ router.get('/:entity', async (req, res) => {
       });
     }
 
-    const records = await prisma[modelName].findMany();
+    const limit = req.query.limit
+      ? parseInt(req.query.limit, 10)
+      : undefined;
+
+    let orderBy;
+
+    if (req.query.sort) {
+      const field = req.query.sort.startsWith('-')
+        ? req.query.sort.substring(1)
+        : req.query.sort;
+
+      const direction = req.query.sort.startsWith('-')
+        ? 'desc'
+        : 'asc';
+
+      orderBy = {
+        [field]: direction
+      };
+    }
+
+    let where = {};
+
+    if (req.query.filter) {
+      try {
+        where = JSON.parse(req.query.filter);
+      } catch (err) {
+        return res.status(400).json({
+          error: 'Invalid filter JSON'
+        });
+      }
+    }
+
+    const records = await prisma[modelName].findMany({
+      where,
+      take: limit,
+      orderBy
+    });
 
     res.json(records);
   } catch (error) {
