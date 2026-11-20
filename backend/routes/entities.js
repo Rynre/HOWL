@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const prisma = require('../prisma');
 
@@ -9,6 +10,30 @@ const MODEL_MAP = {
   ClassType: 'classType',
   ScheduledClass: 'scheduledClass'
 };
+
+const ENUM_VALUE_MAPPINGS = {
+  employment_status: {
+    'Full-Time': 'Full_Time',
+    'Part-Time': 'Part_Time',
+    Contractor: 'Contractor',
+    Inactive: 'Inactive'
+  },
+  job_level: {
+    'Emergency Medical Response Instructor': 'EmergencyMedicalResponseInstructor',
+    Instructor: 'Instructor'
+  }
+};
+
+function normalizeEnumValues(data) {
+  for (const [field, mappings] of Object.entries(ENUM_VALUE_MAPPINGS)) {
+    if (
+      Object.prototype.hasOwnProperty.call(data, field) &&
+      Object.prototype.hasOwnProperty.call(mappings, data[field])
+    ) {
+      data[field] = mappings[data[field]];
+    }
+  }
+}
 
 router.get('/:entity', async (req, res) => {
   try {
@@ -98,16 +123,33 @@ router.post('/:entity', async (req, res) => {
       });
     }
 
+    const data = {
+      id: crypto.randomUUID(),
+      ...req.body
+    };
+
+    for (const [key, value] of Object.entries(data)) {
+      if (value === '') {
+        data[key] = null;
+      }
+    }
+
+    normalizeEnumValues(data);
+
     const record = await prisma[modelName].create({
-      data: req.body
+      data
     });
 
     res.status(201).json(record);
   } catch (error) {
-    res.status(500).json({
-      error: error.message
-    });
-  }
+  console.error('CREATE ERROR');
+  console.error(error);
+
+  res.status(500).json({
+    error: error.message,
+    stack: error.stack
+  });
+}
 });
 
 router.patch('/:entity/:id', async (req, res) => {
@@ -120,11 +162,14 @@ router.patch('/:entity/:id', async (req, res) => {
       });
     }
 
+    const data = { ...req.body };
+    normalizeEnumValues(data);
+
     const record = await prisma[modelName].update({
       where: {
         id: req.params.id
       },
-      data: req.body
+      data
     });
 
     res.json(record);
