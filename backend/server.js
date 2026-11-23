@@ -159,8 +159,8 @@ async function start() {
   });
 
   const PORT = Number(process.env.PORT || 3001);
-  app.listen(PORT, () => {
-    console.log(`HOWL API running on http://localhost:${PORT}`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`HOWL API running on port ${PORT} (NODE_ENV: ${process.env.NODE_ENV || 'not set'}, Better Auth URL: ${env.betterAuthUrl})`);
   });
 }
 
