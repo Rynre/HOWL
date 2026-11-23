@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/lib/data';
+import { selfHostedClient as sdk } from '@/api/selfHostedClient';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,8 +36,8 @@ export default function Invitations() {
   const load = async () => {
     setLoading(true);
     try {
-      const data = await base44.entities.EmployeeInvite.list('-created_date', 100);
-      setInvites(data || []);
+      const data = await sdk.request('/api/invitations');
+      setInvites(data?.invites || data || []);
     } catch {
       toast({ variant: 'destructive', title: 'Failed to load invitations' });
     } finally {
@@ -67,8 +67,11 @@ export default function Invitations() {
   // The account is created by the employee on the setup page, so the invitation
   // itself is the only thing to send here.
   const sendInvite = async ({ email, full_name, role }) => {
-    const res = await base44.functions.invoke('createEmployeeInvite', { email, full_name, role });
-    return res.data;
+    return sdk.request('/api/invitations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: full_name, email, role }),
+    });
   };
 
   const create = async () => {
@@ -97,10 +100,10 @@ export default function Invitations() {
 
   const resend = async (invite) => {
     try {
-      const result = await sendInvite({
-        email: invite.email,
-        full_name: invite.full_name || '',
-        role: invite.role || 'instructor',
+      const result = await sdk.request(`/api/invitations/${encodeURIComponent(invite.id)}/resend`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
       });
       setCreated(result);
       load();
@@ -113,7 +116,11 @@ export default function Invitations() {
   const revoke = async (invite) => {
     if (!confirm(`Revoke the invitation for ${invite.email}?`)) return;
     try {
-      await base44.entities.EmployeeInvite.update(invite.id, { expires_at: new Date().toISOString() });
+      await sdk.request(`/api/invitations/${encodeURIComponent(invite.id)}/revoke`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
       toast({ title: 'Invitation revoked' });
       load();
     } catch {
@@ -137,7 +144,7 @@ export default function Invitations() {
         <div>
           <h1 className="text-2xl font-semibold text-neutral-900">Employee Invitations</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Each link is single-use and expires 24 hours after it is sent.
+            Each link is single-use and expires 7 days after it is sent.
           </p>
         </div>
         <Button onClick={() => { setForm(EMPTY); setOpen(true); }} className="bg-blue-600 hover:bg-blue-700">

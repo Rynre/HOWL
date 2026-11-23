@@ -25,6 +25,7 @@ export default function EmployeeSetupFlow({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [complete, setComplete] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const submitSetup = async (event) => {
     event.preventDefault();
@@ -42,8 +43,10 @@ export default function EmployeeSetupFlow({
       setError('Passwords do not match.');
       return;
     }
+    if (submitted) return;
 
     setLoading(true);
+    setSubmitted(true);
     try {
       const result = await sdk.request('/api/invitations/claim/complete', {
         method: 'POST',
@@ -62,9 +65,17 @@ export default function EmployeeSetupFlow({
       }
       setComplete(true);
     } catch (err) {
-      setError(err?.data?.message || err?.message || 'Could not complete account setup.');
+      const message =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        'Could not complete account setup.';
+      setError(message);
+      setSubmitted(false);
     } finally {
       setLoading(false);
+      setPassword('');
+      setConfirm('');
     }
   };
 

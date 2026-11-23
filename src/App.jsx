@@ -41,7 +41,6 @@ import LoginAliases from '@/pages/LoginAliases';
 import Permissions from '@/pages/Permissions';
 import Invitations from '@/pages/Invitations';
 import Invite from '@/pages/Invite';
-import EmployeeSetup from '@/pages/EmployeeSetup';
 import SetupGate from '@/components/SetupGate';
 import ProtectedRoute from '@/components/ProtectedRoute';
 
@@ -92,8 +91,7 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login?returnTo=%2Fwelcome" replace />} />}>
-      <Route path="/welcome" element={<EmployeeSetup />} />
+      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/schedule" element={<Schedule />} />
@@ -134,8 +132,8 @@ function App() {
           <Routes>
             <Route element={<SetupGate />}>
             <Route path="/login" element={<Login />} />
+            <Route path="/welcome" element={<Navigate to="/invite" replace />} />
             <Route path="/invite" element={<Invite />} />
-            <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/public" element={<PublicLayout />}>

@@ -35,17 +35,12 @@ export default function Invite() {
           setState('identify');
           return;
         }
-        let data;
-        if (token) {
-          data = await sdk.request(`/api/invitations/${encodeURIComponent(token)}`, {
-            method: 'GET',
-          });
-        } else {
-          data = { state: 'identify' };
-        }
+        const data = token
+          ? await sdk.request(`/api/invitations/${encodeURIComponent(token)}`, { method: 'GET' })
+          : { state: 'identify' };
         if (!alive) return;
         setInvite(data);
-        setState(data?.state || data?.status || 'invalid');
+        setState(data?.state || 'invalid');
       } catch {
         if (alive) setMessage('The invitation check is temporarily unavailable. Please try again.');
       } finally {
@@ -106,7 +101,7 @@ export default function Invite() {
           {state === 'identify' && (
             <form onSubmit={lookupEmail}>
               <p className="text-sm text-neutral-600 mb-4">
-                Enter the email address your invitation was sent to. You will confirm ownership with an email verification code during setup.
+                Enter the email address your invitation was sent to. This step only identifies the invitation.
               </p>
               {message && <div className="mb-3 p-3 rounded-lg bg-red-50 text-red-700 text-sm">{message}</div>}
               <Label htmlFor="invite-email">Work email</Label>
@@ -126,7 +121,7 @@ export default function Invite() {
             </form>
           )}
 
-          {(state === 'valid' || state === 'verification_required') && (
+          {state === 'valid' && (
             <>
               {signedIn && accountEmail !== invite?.email?.trim().toLowerCase() ? (
                 <div className="space-y-4">
@@ -139,9 +134,12 @@ export default function Invite() {
                     <p className="text-[11px] uppercase font-semibold text-neutral-500">Invitation for</p>
                     <p className="text-sm text-neutral-900 mt-1 break-all">{invite?.email}</p>
                   </div>
-                  <Button className="w-full h-11 bg-blue-600 hover:bg-blue-700" onClick={() => go('/welcome')}>
-                    Continue account setup
-                  </Button>
+                  <EmployeeSetupFlow
+                    token={token}
+                    initialEmail={invite?.email || emailEntry}
+                    role={invite?.role || 'instructor'}
+                    fullName={invite?.full_name || ''}
+                  />
                 </>
               ) : (
                 <EmployeeSetupFlow
@@ -149,8 +147,6 @@ export default function Invite() {
                   initialEmail={invite?.email || emailEntry}
                   role={invite?.role || 'instructor'}
                   fullName={invite?.full_name || ''}
-                  nativeInvite={state === 'verification_required'}
-                  accountState={invite?.account_state || 'unknown'}
                 />
               )}
             </>
@@ -171,7 +167,7 @@ export default function Invite() {
               icon={Clock}
               tone="amber"
               title="This invitation has expired"
-              body="Invitation links last 24 hours. Ask your administrator to send you a replacement invitation."
+              body="Invitation links last 7 days. Ask your administrator to send you a replacement invitation."
               action={<Button className="w-full h-11 bg-blue-600 hover:bg-blue-700" onClick={() => go('/login')}>Go to Employee Login</Button>}
             />
           )}

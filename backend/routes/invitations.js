@@ -24,6 +24,21 @@ function requireOwnerOrAdmin(req, res, next) {
   return next();
 }
 
+router.get('/', requireOwnerOrAdmin, async (req, res) => {
+  const prisma = require('../prisma');
+  try {
+    const invites = await prisma.employeeInvite.findMany({
+      orderBy: { created_date: 'desc' },
+      take: 500,
+    });
+    return res.json({ invites });
+  } catch {
+    return res.status(500).json({
+      error: 'Could not load invitations',
+    });
+  }
+});
+
 router.post('/', requireOwnerOrAdmin, async (req, res) => {
   try {
     const { invite, email_sent } = await createInvitation({

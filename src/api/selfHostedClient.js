@@ -161,14 +161,6 @@ export const selfHostedClient = {
       });
     },
 
-    async resetPasswordRequest(email) {
-      return request('/api/auth/request-password-reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, redirectTo: `${window.location.origin}/reset-password` }),
-      });
-    },
-
     redirectToLogin() {
       window.location.href = '/login';
     }
@@ -176,6 +168,43 @@ export const selfHostedClient = {
 
   async request(path, options) {
     return request(path, options);
+  },
+
+  invitations: {
+    async list() {
+      return request('/api/invitations');
+    },
+    async create(payload) {
+      return request('/api/invitations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    },
+    async resend(inviteId) {
+      return request(`/api/invitations/${encodeURIComponent(inviteId)}/resend`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+    },
+    async revoke(inviteId) {
+      return request(`/api/invitations/${encodeURIComponent(inviteId)}/revoke`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+    },
+    async lookup(token) {
+      return request(`/api/invitations/${encodeURIComponent(token)}`);
+    },
+    async complete(payload) {
+      return request('/api/invitations/claim/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    },
   },
 
   functions: {
