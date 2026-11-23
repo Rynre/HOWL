@@ -161,18 +161,6 @@ export const selfHostedClient = {
       });
     },
 
-    async register() {
-      throw new Error('Public employee registration is disabled. Use an administrator-created invitation.');
-    },
-
-    async resendOtp() {
-      throw new Error('Email OTP setup is not enabled.');
-    },
-
-    async verifyOtp() {
-      throw new Error('Email OTP setup is not enabled.');
-    },
-
     async resetPasswordRequest(email) {
       return request('/api/auth/request-password-reset', {
         method: 'POST',
@@ -184,6 +172,10 @@ export const selfHostedClient = {
     redirectToLogin() {
       window.location.href = '/login';
     }
+  },
+
+  async request(path, options) {
+    return request(path, options);
   },
 
   functions: {

@@ -35,10 +35,17 @@ export default function Invite() {
           setState('identify');
           return;
         }
-        const { data } = await sdk.functions.invoke('getEmployeeInvite', token ? { token } : { email: emailParam });
+        let data;
+        if (token) {
+          data = await sdk.request(`/api/invitations/${encodeURIComponent(token)}`, {
+            method: 'GET',
+          });
+        } else {
+          data = { state: 'identify' };
+        }
         if (!alive) return;
         setInvite(data);
-        setState(data?.status || 'invalid');
+        setState(data?.state || data?.status || 'invalid');
       } catch {
         if (alive) setMessage('The invitation check is temporarily unavailable. Please try again.');
       } finally {
@@ -55,13 +62,16 @@ export default function Invite() {
     setMessage('');
     setChecking(true);
     try {
-      const res = await sdk.functions.invoke('getEmployeeInvite', { email });
-      const data = res?.data || {};
+      const lookup = await sdk.request('/api/invitations/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, email }),
+      });
+      const data = lookup || {};
       setInvite(data);
-      if (data.status === 'verification_required') setState('verification_required');
-      else if (data.status === 'valid') setState('valid');
-      else if (data.status === 'expired') setState('expired');
-      else if (data.status === 'used') setState('used');
+      if (data.state === 'valid') setState('valid');
+      else if (data.state === 'expired') setState('expired');
+      else if (data.state === 'used') setState('used');
       else setState('unknown');
     } catch {
       setMessage('That could not be checked. Try again in a moment.');
@@ -135,6 +145,7 @@ export default function Invite() {
                 </>
               ) : (
                 <EmployeeSetupFlow
+                  token={token}
                   initialEmail={invite?.email || emailEntry}
                   role={invite?.role || 'instructor'}
                   fullName={invite?.full_name || ''}

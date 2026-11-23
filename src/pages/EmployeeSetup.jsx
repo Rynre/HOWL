@@ -40,29 +40,6 @@ export default function EmployeeSetup() {
     return () => { alive = false; };
   }, []);
 
-  const submit = async (e) => {
-    e.preventDefault();
-    setError('');
-    const name = username.trim().toLowerCase();
-    if (!/^[a-z0-9._-]{3,32}$/.test(name)) {
-      setError('Use 3–32 characters: letters, numbers, dots, dashes or underscores.');
-      return;
-    }
-    setSaving(true);
-    try {
-      const res = await sdk.functions.invoke('claimEmployeeSetup', { username: name });
-      const data = res?.data || {};
-      if (data.status === 'ok') setDone(data.username || name);
-      else if (data.status === 'username_taken') setError('That username is already taken. Try another.');
-      else if (data.status === 'already_setup') setDone(data.username || name);
-      else if (data.status === 'invalid_username') setError('That username is not valid.');
-      else setError('This invitation is no longer valid. Ask your administrator for a new one.');
-    } catch {
-      setError('Setup could not be completed. Please try again.');
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const sendPasswordLink = async () => {
     try {
@@ -116,7 +93,7 @@ export default function EmployeeSetup() {
           <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>
         )}
 
-        <form onSubmit={submit} className="space-y-4">
+        <form className="space-y-4" onSubmit={(event) => event.preventDefault()}>
           <div className="space-y-2">
             <Label htmlFor="username">Choose your username</Label>
             <Input

@@ -14,6 +14,7 @@ const scheduleRoutes = require('./routes/schedules');
 const entityRoutes = require('./routes/entities');
 const functionRoutes = require('./routes/functions');
 const fileRoutes = require('./routes/files');
+const invitationRoutes = require('./routes/invitations');
 
 const app = express();
 
@@ -85,6 +86,52 @@ async function start() {
     }
   });
 
+  app.get('/api/invitations/:token', async (req, res) => {
+    const {
+      lookupInvitation,
+    } = require('./services/employeeInvitations');
+    try {
+      const result = await lookupInvitation(req.params.token);
+      return res.json(result);
+    } catch {
+      return res.status(500).json({
+        error: 'Could not validate invitation',
+      });
+    }
+  });
+
+  app.post('/api/invitations/claim', async (req, res) => {
+    const {
+      prepareInvitationClaim,
+    } = require('./services/employeeInvitations');
+    try {
+      const result = await prepareInvitationClaim(req.body);
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.status || 500).json({
+        error: error.message || 'Could not prepare invitation claim',
+      });
+    }
+  });
+
+  app.post('/api/invitations/claim/complete', async (req, res) => {
+    const {
+      completeInvitationClaim,
+    } = require('./services/employeeInvitations');
+    try {
+      const result = await completeInvitationClaim(req.body);
+      if (result.status === 'failed') {
+        return res.status(400).json(result);
+      }
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.status || 500).json({
+        status: 'failed',
+        message: error.message || 'Could not complete invitation setup',
+      });
+    }
+  });
+
   app.use(authenticationMiddleware);
 
   app.get('/auth/me', (req, res) => {
@@ -101,6 +148,7 @@ async function start() {
   app.use('/api/scheduled-classes', scheduleRoutes);
   app.use('/entities', entityRoutes);
   app.use('/functions', functionRoutes);
+  app.use('/api/invitations', invitationRoutes);
 
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
