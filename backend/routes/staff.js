@@ -1,8 +1,16 @@
 const express = require('express');
 const prisma = require('../prisma');
-const crypto = require('crypto');
 
 const router = express.Router();
+
+router.use((req, res, next) => {
+  if (!req.user?.id || !req.session?.id) {
+    return res.status(401).json({
+      error: { code: 'UNAUTHENTICATED', message: 'Authentication required.' }
+    });
+  }
+  return next();
+});
 
 router.get('/', async (req, res) => {
   try {
@@ -16,28 +24,13 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/test-create', async (req, res) => {
-  try {
-    const profile = await prisma.staffProfile.create({
-      data: {
-        id: crypto.randomUUID(),
-        full_name: `Test Staff ${Date.now()}`,
-        job_level: 'EmergencyMedicalResponseInstructor'
-      }
-    });
-
-    res.json(profile);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message
-    });
-  }
-});
-
 router.post('/', async (req, res) => {
   try {
     const profile = await prisma.staffProfile.create({
-      data: req.body
+      data: {
+        ...req.body,
+        user_id: req.user.id
+      }
     });
 
     res.status(201).json(profile);

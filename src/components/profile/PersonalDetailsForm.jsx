@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +16,7 @@ const PRONOUNS = ['He/Him', 'She/Her', 'They/Them'];
 const NONE = 'none';
 
 // Preferred Name is the primary display name; Full Name stays the fallback.
-export default function PersonalDetailsForm({ user, profile, saving, onSave }) {
+export default function PersonalDetailsForm({ user, profile, username, saving, onSave }) {
   const { toast } = useToast();
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
@@ -25,12 +25,17 @@ export default function PersonalDetailsForm({ user, profile, saving, onSave }) {
     pronouns: user?.pronouns || '',
     bio: user?.bio || profile?.about || '',
     avatar_url: user?.avatar_url || profile?.avatar_url || '',
+    username: username || '',
     phone: profile?.phone || '',
     birthday: profile?.birthday || '',
     emergency_contact: profile?.emergency_contact || '',
     hobbies: profile?.hobbies || [],
     interests: profile?.interests || [],
   });
+
+  useEffect(() => {
+    setForm((previous) => ({ ...previous, username: username || '' }));
+  }, [username]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -57,6 +62,7 @@ export default function PersonalDetailsForm({ user, profile, saving, onSave }) {
       pronouns: form.pronouns === NONE ? '' : form.pronouns,
       bio: form.bio,
       avatar_url: form.avatar_url,
+      ...(form.username.trim() ? { username: form.username.trim().toLowerCase() } : {}),
     };
     if (profile) {
       Object.assign(payload, {
@@ -125,9 +131,23 @@ export default function PersonalDetailsForm({ user, profile, saving, onSave }) {
             </Select>
           </div>
           <div>
-            <Label>Username</Label>
+            <Label>Account Email</Label>
             <Input value={user?.email || ''} disabled className="bg-neutral-50" />
-            <p className="text-xs text-neutral-500 mt-1">Your sign-in account email.</p>
+            <p className="text-xs text-neutral-500 mt-1">Your account email address.</p>
+          </div>
+          <div>
+            <Label htmlFor="account-username">Username</Label>
+            <Input
+              id="account-username"
+              value={form.username}
+              onChange={(e) => set('username', e.target.value)}
+              minLength={3}
+              maxLength={32}
+              pattern="[a-zA-Z0-9._-]{3,32}"
+              autoCapitalize="none"
+              autoComplete="username"
+            />
+            <p className="text-xs text-neutral-500 mt-1">Used to sign in; 3–32 letters, numbers, dots, underscores, or hyphens.</p>
           </div>
         </div>
 

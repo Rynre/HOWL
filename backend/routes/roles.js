@@ -1,8 +1,16 @@
 const express = require('express');
-const crypto = require('crypto');
 const prisma = require('../prisma');
 
 const router = express.Router();
+
+router.use((req, res, next) => {
+  if (!req.user?.id || !req.session?.id) {
+    return res.status(401).json({
+      error: { code: 'UNAUTHENTICATED', message: 'Authentication required.' }
+    });
+  }
+  return next();
+});
 
 router.get('/', async (req, res) => {
   try {
@@ -13,24 +21,6 @@ router.get('/', async (req, res) => {
     });
 
     res.json(roles);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message
-    });
-  }
-});
-
-router.get('/test', async (req, res) => {
-  try {
-    const role = await prisma.customRole.create({
-      data: {
-        id: crypto.randomUUID(),
-        name: `Role ${Date.now()}`,
-        description: 'Created through Express API'
-      }
-    });
-
-    res.json(role);
   } catch (error) {
     res.status(500).json({
       error: error.message

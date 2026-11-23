@@ -1,6 +1,6 @@
 // Every staff-facing page. The employee entry is the default access set; an
-// admin can override it per role in Permission & Role Management. Admins and
-// owners always have full access to every page.
+// admin can override it per role in Permission & Role Management. Digital Forms
+// remain read-only for staff roles. Admins and owners always have full access.
 export const APP_PAGES = [
   { key: 'dashboard', label: 'Dashboard', path: '/', group: 'Overview', employee: { view: true, create: false, edit: false, delete: false } },
   { key: 'schedule', label: 'Schedule', path: '/schedule', group: 'Training', employee: { view: true, create: true, edit: false, delete: false } },
@@ -14,7 +14,7 @@ export const APP_PAGES = [
   { key: 'ledger', label: 'Money Ledger', path: '/ledger', group: 'Operations', employee: { view: true, create: false, edit: false, delete: false } },
   { key: 'equipment', label: 'Equipment', path: '/equipment', group: 'Operations', employee: { view: true, create: false, edit: true, delete: false } },
   { key: 'safety', label: 'Safety', path: '/safety', group: 'Operations', employee: { view: true, create: true, edit: false, delete: false } },
-  { key: 'forms', label: 'Digital Forms', path: '/forms', group: 'Operations', employee: { view: true, create: true, edit: true, delete: false } },
+  { key: 'forms', label: 'Digital Forms', path: '/forms', group: 'Operations', employee: { view: true, create: false, edit: false, delete: false } },
   { key: 'announcements', label: 'Announcements', path: '/announcements', group: 'Communication', employee: { view: true, create: false, edit: false, delete: false } },
   { key: 'messages', label: 'Messages', path: '/messages', group: 'Communication', employee: { view: true, create: true, edit: false, delete: false } },
   { key: 'payroll', label: 'Payroll', path: '/payroll', group: 'Administration', employee: { view: false, create: false, edit: false, delete: false } },
@@ -43,4 +43,15 @@ export function defaultAccessFor(isAdmin) {
       : { ...p.employee };
   });
   return map;
+}
+
+export const STAFF_FORMS_ACCESS = Object.freeze({
+  view: true,
+  create: false,
+  edit: false,
+  delete: false,
+});
+
+export function applyRoleRestrictions(access, isAdmin) {
+  return isAdmin ? access : { ...access, forms: { ...STAFF_FORMS_ACCESS } };
 }

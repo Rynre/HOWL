@@ -44,7 +44,7 @@ creator or the linked user (`data.user_id`) is also allowed. Roles are `owner`, 
 | CourseCompletion | admin, owner, +self | admin, owner | admin, owner | admin, owner |
 | CourseProgress | admin, instructor, owner | admin, owner | admin, owner | admin, owner |
 | CustomRole | admin, instructor, owner, user | admin, owner | admin, owner | admin, owner |
-| DigitalForm | admin, owner, +self | admin, instructor, owner, user | admin, owner, +self | admin, owner |
+| DigitalForm | admin, instructor, owner, user | admin, owner | admin, owner | admin, owner |
 | EmergencyContact | admin, instructor, owner | admin, owner | admin, owner | admin, owner |
 | EmergencyProcedure | admin, instructor, owner | admin, owner | admin, owner | admin, owner |
 | EmployeeInvite | admin, owner | admin, owner | admin, owner | admin, owner |

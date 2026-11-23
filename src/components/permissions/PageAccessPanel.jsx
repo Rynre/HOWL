@@ -3,7 +3,7 @@ import { base44 } from '@/lib/data';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { APP_PAGES, defaultAccessFor } from '@/lib/pages';
+import { APP_PAGES, applyRoleRestrictions, defaultAccessFor, STAFF_FORMS_ACCESS } from '@/lib/pages';
 import { Loader2, Save, ShieldCheck } from 'lucide-react';
 
 const ACTIONS = [
@@ -47,7 +47,7 @@ export default function PageAccessPanel() {
           delete: Boolean(r.can_delete),
         };
       });
-      setAccess(next);
+      setAccess(applyRoleRestrictions(next, false));
     } catch {
       setAccess(defaultAccessFor(false));
     } finally {
@@ -75,7 +75,7 @@ export default function PageAccessPanel() {
       const creates = [];
       const updates = [];
       APP_PAGES.forEach((p) => {
-        const a = access[p.key] || {};
+        const a = p.key === 'forms' ? STAFF_FORMS_ACCESS : access[p.key] || {};
         const row = {
           can_view: Boolean(a.view),
           can_create: Boolean(a.view && a.create),
@@ -153,6 +153,7 @@ export default function PageAccessPanel() {
                         <input
                           type="checkbox"
                           checked={Boolean(a.view)}
+                          disabled={p.key === 'forms'}
                           onChange={(e) => toggleView(p.key, e.target.checked)}
                           className="rounded"
                         />
@@ -167,7 +168,7 @@ export default function PageAccessPanel() {
                             <input
                               type="checkbox"
                               checked={Boolean(a.view && a[act.key])}
-                              disabled={!a.view}
+                              disabled={!a.view || p.key === 'forms'}
                               onChange={(e) => setPage(p.key, { [act.key]: e.target.checked })}
                               className="rounded"
                             />

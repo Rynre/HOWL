@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { selfHostedClient as sdk } from "@/api/selfHostedClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Lock, Loader2, AlertTriangle } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
+import { cacheClear } from "@/lib/offline/db";
+import { markSessionValidated } from "@/lib/offline/sync";
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -23,9 +25,20 @@ export default function ResetPassword() {
       setError("Passwords do not match");
       return;
     }
+    if (newPassword.length < 8) {
+      setError("Choose a password of at least 8 characters.");
+      return;
+    }
     setLoading(true);
     try {
-      await base44.auth.resetPassword({ resetToken, newPassword });
+      await sdk.auth.resetPassword({ token: resetToken, newPassword });
+      markSessionValidated(false);
+      try {
+        localStorage.removeItem("howl_last_user");
+      } catch {
+        // Storage unavailable.
+      }
+      await cacheClear();
       window.location.href = "/login";
     } catch (err) {
       setError(err.message || "Failed to reset password");

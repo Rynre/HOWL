@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { selfHostedClient as sdk } from '@/api/selfHostedClient';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,7 +28,7 @@ export default function EmployeeSetup() {
     let alive = true;
     (async () => {
       try {
-        const res = await base44.functions.invoke('getPendingSetup', {});
+        const res = await sdk.functions.invoke('getPendingSetup', {});
         const data = res?.data || {};
         if (alive && data.role) setRole(data.role);
       } catch {
@@ -50,7 +50,7 @@ export default function EmployeeSetup() {
     }
     setSaving(true);
     try {
-      const res = await base44.functions.invoke('claimEmployeeSetup', { username: name });
+      const res = await sdk.functions.invoke('claimEmployeeSetup', { username: name });
       const data = res?.data || {};
       if (data.status === 'ok') setDone(data.username || name);
       else if (data.status === 'username_taken') setError('That username is already taken. Try another.');
@@ -66,10 +66,10 @@ export default function EmployeeSetup() {
 
   const sendPasswordLink = async () => {
     try {
-      await base44.auth.resetPasswordRequest(user?.email);
-      toast({ title: 'Password email sent', description: 'Check your inbox to set a new password.' });
+      await sdk.auth.requestPasswordReset(user?.email);
+      toast({ title: 'Password setup requested', description: 'Check your inbox if reset email delivery is configured.' });
     } catch {
-      toast({ variant: 'destructive', title: 'Could not send the password email' });
+      toast({ variant: 'destructive', title: 'Could not request the password setup email' });
     }
   };
 
@@ -82,7 +82,7 @@ export default function EmployeeSetup() {
           <p className="text-sm text-neutral-600 mt-2">
             Your username is <span className="font-semibold text-neutral-900">{done}</span>. Sign in with that username and the password you chose.
           </p>
-          <Button className="w-full h-12 mt-6 bg-blue-600 hover:bg-blue-700" onClick={() => base44.auth.logout('/login?setup=1')}>
+          <Button className="w-full h-12 mt-6 bg-blue-600 hover:bg-blue-700" onClick={() => sdk.auth.logout().finally(() => { window.location.href = '/login?setup=1'; })}>
             Continue to Employee Login
           </Button>
         </Card>

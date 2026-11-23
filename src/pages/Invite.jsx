@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { selfHostedClient as sdk } from '@/api/selfHostedClient';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import EmployeeSetupFlow from '@/components/auth/EmployeeSetupFlow';
+import { useAuth } from '@/lib/AuthContext';
 import { GraduationCap, AlertTriangle, Clock, CheckCircle2, Loader2, KeyRound } from 'lucide-react';
 
 // Entry point for every invitation link. Invitees land here and go straight
 // into account setup — never the public website.
 export default function Invite() {
+  const { user: authUser } = useAuth();
   const params = new URLSearchParams(window.location.search);
   const token = params.get('token') || '';
   const emailParam = (params.get('email') || '').trim().toLowerCase();
@@ -26,18 +28,14 @@ export default function Invite() {
     let alive = true;
     (async () => {
       try {
-        const user = await base44.auth.me().catch((error) => {
-          if ((error.status || error.response?.status) === 401) return null;
-          throw error;
-        });
         if (!alive) return;
-        setSignedIn(Boolean(user));
-        setAccountEmail(String(user?.email || '').trim().toLowerCase());
+        setSignedIn(Boolean(authUser));
+        setAccountEmail(String(authUser?.email || '').trim().toLowerCase());
         if (!token && !emailParam) {
           setState('identify');
           return;
         }
-        const { data } = await base44.functions.invoke('getEmployeeInvite', token ? { token } : { email: emailParam });
+        const { data } = await sdk.functions.invoke('getEmployeeInvite', token ? { token } : { email: emailParam });
         if (!alive) return;
         setInvite(data);
         setState(data?.status || 'invalid');
@@ -48,7 +46,7 @@ export default function Invite() {
       }
     })();
     return () => { alive = false; };
-  }, [token, emailParam]);
+  }, [token, emailParam, authUser]);
 
   const lookupEmail = async (e) => {
     e.preventDefault();
@@ -57,7 +55,7 @@ export default function Invite() {
     setMessage('');
     setChecking(true);
     try {
-      const res = await base44.functions.invoke('getEmployeeInvite', { email });
+      const res = await sdk.functions.invoke('getEmployeeInvite', { email });
       const data = res?.data || {};
       setInvite(data);
       if (data.status === 'verification_required') setState('verification_required');
@@ -123,7 +121,7 @@ export default function Invite() {
               {signedIn && accountEmail !== invite?.email?.trim().toLowerCase() ? (
                 <div className="space-y-4">
                   <p className="text-sm text-foreground">You are signed in with a different email. Sign out before setting up the invited account for {invite?.email}.</p>
-                  <Button className="w-full h-11" onClick={() => base44.auth.logout(window.location.pathname + window.location.search)}>Sign out and continue</Button>
+                  <Button className="w-full h-11" onClick={() => sdk.auth.logout().finally(() => { window.location.reload(); })}>Sign out and continue</Button>
                 </div>
               ) : signedIn ? (
                 <>

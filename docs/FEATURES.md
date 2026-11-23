@@ -71,8 +71,19 @@ that string on the record. On render, `useSignedUrl` (`src/lib/useSignedUrl.js`)
 for a short-lived signed URL via `CreateFileSignedUrl`, caching the result. If signing fails it
 falls back to the raw value so older public URLs still render.
 
+The self-hosted API now provides these upload/signing calls through
+`backend/routes/files.js`. Files are stored in the ignored `backend/uploads/` directory; back it
+up alongside the database. Set `FILE_SIGNING_SECRET` to a stable secret so existing signed links
+remain valid across API restarts (stored `file_uri` values can be signed again).
+
+**Authorization limitation:** the current self-hosted API does not authenticate requests or apply
+entity `rls` rules. Signed links expire, but the signing endpoint is not identity-protected. These
+routes are not a substitute for private, authenticated file access; do not expose this API to
+untrusted users until server-side authentication and authorization are implemented.
+
 Files touched: `TrainingMaterials.jsx`, `FormDialog.jsx` (×2), `PersonalDetailsForm.jsx`,
-`CertFormDialog.jsx`, `CompletionFormDialog.jsx`, `useSignedUrl.js`.
+`CertFormDialog.jsx`, `CompletionFormDialog.jsx`, `useSignedUrl.js`, `selfHostedClient.js`,
+`backend/routes/files.js`.
 
 **What replaces it:** MinIO (same box) or Cloudflare R2. Presigned PUT for upload, presigned GET for
 display. Keep the `file_uri` field as the object key so no schema changes are needed.

@@ -1,10 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-
-// BASE44-SEAM (session): checkAppState() reads /api/apps/public/prod/public-settings/by-id/{id}
-// and checkUserAuth() calls base44.auth.me(), both platform endpoints. The offline parts of this
-// file — the `howl_last_user` cache, isNetworkFailure() and the revalidate-on-reconnect effect —
-// are ours and should survive a migration unchanged.
-// See docs/FEATURES.md §1.
+import { selfHostedClient as sdk } from '@/api/selfHostedClient';
+import { cacheClear } from '@/lib/offline/db';
+import { markSessionValidated } from '@/lib/offline/sync';
 const AuthContext = createContext();
 
 // The last signed-in account is kept on the device so an authenticated tablet
@@ -50,64 +47,47 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('online', revalidate);
   }, [sessionFromCache]);
 
-  const checkAppState = async () => {
-  try {
-    setIsLoadingPublicSettings(true);
-    setAuthError(null);
-
-    setAppPublicSettings({});
-
-    const token = localStorage.getItem('token');
-
-    if (token) {
-      setUser({
-        id: 'dev-user',
-        full_name: 'Developer',
-        email: 'dev@example.com',
-        role: 'admin'
-      });
-
-      setIsAuthenticated(true);
-    } else {
+  useEffect(() => {
+    const invalidated = () => {
+      markSessionValidated(false);
+      setUser(null);
       setIsAuthenticated(false);
-    }
+      setAuthChecked(true);
+      setAuthError({
+        type: 'auth_required',
+        message: 'Authentication required'
+      });
+      try {
+        localStorage.removeItem(USER_CACHE_KEY);
+      } catch {
+        // Storage unavailable.
+      }
+      cacheClear();
+    };
+    window.addEventListener('session-invalid', invalidated);
+    return () => window.removeEventListener('session-invalid', invalidated);
+  }, []);
 
-    setIsLoadingPublicSettings(false);
-    setIsLoadingAuth(false);
-    setAuthChecked(true);
-
-    return;
-  } catch (error) {
-    console.error('Unexpected error:', error);
-
-    setAuthError({
-      type: 'unknown',
-      message: error.message || 'An unexpected error occurred'
-    });
-
-    setIsLoadingPublicSettings(false);
-    setIsLoadingAuth(false);
-  }
-};
+  const checkAppState = async () => {
+    return checkUserAuth();
+  };
       
   const checkUserAuth = async () => {
     try {
       // Now check if the user is authenticated
       setIsLoadingAuth(true);
-      const currentUser = await base44.auth.me();
-      // Provision the personal profile and staff link before any page renders,
-      // so no account ever lands on an "unlinked profile" screen.
-      let ready = currentUser;
-      try {
-        const res = await base44.functions.invoke('ensureMyProfile', {});
-        if (res?.data?.user) ready = res.data.user;
-      } catch (provisionError) {
-        console.error('Profile setup failed:', provisionError);
-      }
+      setIsLoadingPublicSettings(true);
+      const currentUser = await sdk.auth.me();
+      const ready = {
+        ...currentUser,
+        full_name: currentUser.full_name || currentUser.name || '',
+      };
       setUser(ready);
       setIsAuthenticated(true);
+      markSessionValidated(true);
       setSessionFromCache(false);
       setIsLoadingAuth(false);
+      setIsLoadingPublicSettings(false);
       setAuthChecked(true);
       try {
         localStorage.setItem(USER_CACHE_KEY, JSON.stringify(ready));
@@ -118,21 +98,30 @@ export const AuthProvider = ({ children }) => {
       console.error('User auth check failed:', error);
 
       const cachedUser = readCachedUser();
-      if (isNetworkFailure(error) && cachedUser) {
+      if (isNetworkFailure(error) && cachedUser && navigator.onLine === false) {
         setUser(cachedUser);
         setIsAuthenticated(true);
         setSessionFromCache(true);
+        markSessionValidated(false);
         setIsLoadingAuth(false);
+        setIsLoadingPublicSettings(false);
         setAuthChecked(true);
         return;
       }
 
       setIsLoadingAuth(false);
+      setIsLoadingPublicSettings(false);
       setIsAuthenticated(false);
       setAuthChecked(true);
       
       // If user auth fails, it might be an expired token
       if (error.status === 401 || error.status === 403) {
+        markSessionValidated(false);
+        try {
+          localStorage.removeItem(USER_CACHE_KEY);
+        } catch {
+          // Storage unavailable.
+        }
         setAuthError({
           type: 'auth_required',
           message: 'Authentication required'
@@ -142,6 +131,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = (shouldRedirect = true) => {
+    markSessionValidated(false);
     setUser(null);
     setIsAuthenticated(false);
     setSessionFromCache(false);
@@ -154,19 +144,16 @@ export const AuthProvider = ({ children }) => {
     // Drop cached records before the session goes, so the next person on this device
     // cannot read what the previous one had loaded.
     cacheClear().finally(() => {
-      if (shouldRedirect) {
-        // Use the SDK's logout method which handles token cleanup and redirect
-        base44.auth.logout(window.location.href);
-      } else {
-        // Just remove the token without redirect
-        base44.auth.logout();
-      }
+      sdk.auth.logout().catch(() => {}).finally(() => {
+        if (shouldRedirect) {
+          window.location.href = '/login';
+        }
+      });
     });
   };
 
   const navigateToLogin = () => {
-    // Use the SDK's redirectToLogin method
-    base44.auth.redirectToLogin(window.location.href);
+    window.location.href = '/login';
   };
 
   return (

@@ -102,16 +102,6 @@
           "user_condition": {
             "role": "owner"
           }
-        },
-        {
-          "user_condition": {
-            "role": "instructor"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "user"
-          }
         }
       ]
     },
@@ -128,7 +118,14 @@
           }
         },
         {
-          "data.submitted_by_id": "{{user.id}}"
+          "user_condition": {
+            "role": "instructor"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
         }
       ]
     },
@@ -143,9 +140,6 @@
           "user_condition": {
             "role": "owner"
           }
-        },
-        {
-          "data.submitted_by_id": "{{user.id}}"
         }
       ]
     },

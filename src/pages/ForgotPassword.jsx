@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { selfHostedClient as sdk } from "@/api/selfHostedClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,8 +15,13 @@ export default function ForgotPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalizedEmail)) {
+      setLoading(false);
+      return;
+    }
     try {
-      await base44.auth.resetPasswordRequest(email);
+      await sdk.auth.requestPasswordReset(normalizedEmail);
     } catch {
       // Always show success regardless
     } finally {

@@ -55,6 +55,10 @@ export function cacheClear() {
   return run(CACHE, 'readwrite', (s) => s.clear()).catch(() => null);
 }
 
+export function queueClear() {
+  return run(QUEUE, 'readwrite', (s) => s.clear()).catch(() => null);
+}
+
 export function queueAdd(item) {
   return run(QUEUE, 'readwrite', (s) => s.add(item)).catch(() => null);
 }

@@ -7,6 +7,15 @@ import { base44 } from '@/api/base44Client';
 import { cacheGet, cacheSet, queueAll } from './db';
 import { enqueue, isNetworkError } from './sync';
 
+function handleAuthenticationFailure(err) {
+  const status = err?.status || err?.response?.status;
+  if (status === 401 || status === 403) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('session-invalid'));
+    }
+  }
+}
+
 const TEMP_PREFIX = 'local-';
 
 export function isTempId(id) {
@@ -61,6 +70,7 @@ export async function list(entity, filter, sort, limit) {
     await cacheSet(key, data);
     return { data: applyPending(data, entity, filter, queued), fromCache: false };
   } catch (err) {
+    handleAuthenticationFailure(err);
     if (!isNetworkError(err)) throw err;
     const cached = (await cacheGet(key)) || [];
     return { data: applyPending(cached, entity, filter, queued), fromCache: true };
@@ -82,6 +92,7 @@ export async function listAll(entity, sort, limit) {
     await cacheSet(key, data);
     return { data: applyPending(data, entity, null, queued), fromCache: false };
   } catch (err) {
+    handleAuthenticationFailure(err);
     if (!isNetworkError(err)) throw err;
     const cached = (await cacheGet(key)) || [];
     return { data: applyPending(cached, entity, null, queued), fromCache: true };
@@ -94,6 +105,7 @@ export async function create(entity, payload) {
       const created = await base44.entities[entity].create(payload);
       return { record: created, pending: false };
     } catch (err) {
+      handleAuthenticationFailure(err);
       if (!isNetworkError(err)) throw err;
     }
   }
@@ -108,6 +120,7 @@ export async function update(entity, recordId, patch) {
       await base44.entities[entity].update(recordId, patch);
       return { pending: false };
     } catch (err) {
+      handleAuthenticationFailure(err);
       if (!isNetworkError(err)) throw err;
     }
   }
@@ -116,12 +129,16 @@ export async function update(entity, recordId, patch) {
 }
 
 export async function invoke(functionName, payload) {
+  if (/login|logout|resetpassword|verifyotp|register|pendingsetup|getpendingsetup/i.test(functionName)) {
+    throw new Error('Authentication operations cannot be replayed from the offline outbox');
+  }
   if (typeof navigator === 'undefined' || navigator.onLine) {
     try {
       const res = await base44.functions.invoke(functionName, payload);
       if (res?.data?.error) throw new Error(res.data.error);
       return { data: res?.data, pending: false };
     } catch (err) {
+      handleAuthenticationFailure(err);
       if (!isNetworkError(err)) throw err;
     }
   }
@@ -135,6 +152,7 @@ export async function remove(entity, recordId) {
       await base44.entities[entity].delete(recordId);
       return { pending: false };
     } catch (err) {
+      handleAuthenticationFailure(err);
       if (!isNetworkError(err)) throw err;
     }
   }

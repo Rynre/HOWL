@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { base44 } from '@/lib/data';
 import { useAuth } from '@/lib/AuthContext';
 import { readRolePreview } from '@/lib/rolePreview';
-import { defaultAccessFor } from '@/lib/pages';
+import { applyRoleRestrictions, defaultAccessFor } from '@/lib/pages';
 
 // Resolved page access for the signed-in account. Admins and owners always get
 // everything; employees fall back to the employee template merged with whatever
@@ -74,6 +74,7 @@ export default function usePageAccess() {
             delete: Boolean(r.can_delete),
           };
         });
+        next = applyRoleRestrictions(next, isAdmin);
         store(roleKey, next);
       } catch {
         next = readStored(roleKey) || base;
@@ -88,7 +89,10 @@ export default function usePageAccess() {
     return () => { active = false; };
   }, [roleKey, isAdmin]);
 
-  const resolved = access || (isAdmin ? defaultAccessFor(true) : defaultAccessFor(false));
+  const resolved = applyRoleRestrictions(
+    access || defaultAccessFor(isAdmin),
+    isAdmin
+  );
   const can = (pageKey, action = 'view') => Boolean(resolved[pageKey]?.[action]);
 
   return { loading, isAdmin, roleKey, access: resolved, can };

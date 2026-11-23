@@ -294,6 +294,7 @@ model User {
   name           String
   email          String   @unique
   emailVerified  Boolean  @default(false) @map("email_verified")
+  disabled       Boolean  @default(false)
   image          String?
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -356,6 +357,7 @@ model Account {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@unique([providerId, accountId])
   @@map("account")
 }
 

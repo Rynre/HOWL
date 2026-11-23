@@ -41,6 +41,20 @@ const MODEL_MAP = {
   TrainingItem: 'trainingItem'
 };
 
+const USER_OWNED_MODELS = new Set([
+  'announcementRead',
+  'courseCompletion',
+  'certificationInquiry',
+  'digitalForm',
+  'ledgerEntry',
+  'pickupRequest',
+  'publicBooking',
+  'staffCertification',
+  'staffProfile',
+  'timeEntry',
+  'timeOffRequest'
+]);
+
 const ENUM_VALUE_MAPPINGS = {
   employment_status: {
     'Full-Time': 'Full_Time',
@@ -393,8 +407,9 @@ if (req.query.filter) {
 });
 
 router.post('/:entity', async (req, res) => {
+  let modelName;
   try {
-    const modelName = MODEL_MAP[req.params.entity];
+    modelName = MODEL_MAP[req.params.entity];
 
     if (!modelName) {
       return res.status(404).json({
@@ -403,6 +418,40 @@ router.post('/:entity', async (req, res) => {
     }
 
     const data = sanitizePayload(req.body, modelName, true);
+    data.created_by_id = req.user.id;
+    if (USER_OWNED_MODELS.has(modelName)) {
+      data.user_id = req.user.id;
+    }
+    if (modelName === 'digitalForm') {
+      data.submitted_by_id = req.user.id;
+      const accountExists = await prisma.user.findUnique({
+        where: { id: data.submitted_by_id },
+        select: { id: true }
+      });
+      if (!accountExists) {
+        return res.status(400).json({
+          error: 'The submitting account does not exist. Sign in again and retry.'
+        });
+      }
+
+      const logPayload = { ...data };
+      for (const field of [
+        'title',
+        'assigned_to_name',
+        'submitted_by_name',
+        'body',
+        'acknowledgment_statement',
+        'signature_text',
+        'signature_image_url',
+        'document_url',
+        'notes'
+      ]) {
+        if (logPayload[field]) logPayload[field] = '[redacted]';
+      }
+      if (process.env.NODE_ENV !== 'production') {
+        console.info('DIGITAL FORM CREATE PAYLOAD', logPayload);
+      }
+    }
 
     const record = await prisma[modelName].create({
       data
@@ -410,14 +459,13 @@ router.post('/:entity', async (req, res) => {
 
     res.status(201).json(serializeRecord(record, modelName));
   } catch (error) {
-  console.error('CREATE ERROR');
-  console.error(error);
-
-  res.status(error instanceof EntityValidationError ? 400 : 500).json({
-    error: error.message,
-    stack: error.stack
-  });
-}
+    console.error('CREATE ENTITY ERROR', error);
+    const status = error.status || (error instanceof EntityValidationError || error.code === 'P2003' ? 400 : 500);
+    const message = modelName === 'digitalForm' && error.code === 'P2003'
+      ? 'The submitting account must exist before a Digital Form can be saved.'
+      : error.message;
+    res.status(status).json({ error: message });
+  }
 });
 
 router.post('/:entity/bulk', async (req, res) => {
@@ -444,11 +492,19 @@ router.post('/:entity/bulk', async (req, res) => {
     }
 
     const records = await prisma.$transaction(
-      req.body.map((record) =>
-        prisma[modelName].create({
-          data: sanitizePayload(record, modelName, true)
-        })
-      )
+      req.body.map((record) => {
+        const data = sanitizePayload(record, modelName, true);
+        data.created_by_id = req.user.id;
+        if (USER_OWNED_MODELS.has(modelName)) {
+          data.user_id = req.user.id;
+        }
+        if (modelName === 'digitalForm') {
+          data.submitted_by_id = req.user.id;
+        }
+        return prisma[modelName].create({
+          data
+        });
+      })
     );
 
     res.status(201).json(records.map((record) => serializeRecord(record, modelName)));
@@ -491,12 +547,17 @@ router.patch('/:entity/bulk', async (req, res) => {
     }
 
     const records = await prisma.$transaction(
-      req.body.map(({ id, ...data }) =>
-        prisma[modelName].update({
+      req.body.map(({ id, ...patch }) => {
+        const data = sanitizePayload(patch, modelName);
+        delete data.created_by_id;
+        delete data.created_by;
+        delete data.user_id;
+        delete data.submitted_by_id;
+        return prisma[modelName].update({
           where: { id },
-          data: sanitizePayload(data, modelName)
-        })
-      )
+          data
+        });
+      })
     );
 
     res.json(records.map((record) => serializeRecord(record, modelName)));
@@ -519,6 +580,10 @@ router.patch('/:entity/:id', async (req, res) => {
     }
 
     const data = sanitizePayload(req.body, modelName);
+    delete data.created_by_id;
+    delete data.created_by;
+    delete data.user_id;
+    delete data.submitted_by_id;
 
     const record = await prisma[modelName].update({
       where: {

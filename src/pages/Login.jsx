@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { selfHostedClient as sdk } from "@/api/selfHostedClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,11 +26,11 @@ export default function Login() {
     try {
       // The username is resolved and the password verified on the server, so the
       // account's email address never leaves the backend.
-      const res = await base44.functions.invoke("loginWithUsername", { username: name, password });
+      const res = await sdk.functions.invoke("loginWithUsername", { username: name, password });
       const data = res?.data || {};
 
-      if (data.status === "ok" && data.access_token) {
-        base44.auth.setToken(data.access_token);
+      if (data.status === "ok") {
+        await sdk.auth.me();
         window.location.href = returnTo;
         return;
       }

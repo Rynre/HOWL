@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { selfHostedClient as sdk } from '@/api/selfHostedClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,9 +32,10 @@ export default function EmployeeSetupFlow({ initialEmail = '', role = 'instructo
   const [resending, setResending] = useState(false);
 
   const completeSetup = async () => {
-    const { data } = await base44.functions.invoke('claimEmployeeSetup', { username: username.trim().toLowerCase(), email: email.trim().toLowerCase() });
+    const { data } = await sdk.functions.invoke('claimEmployeeSetup', { username: username.trim().toLowerCase(), email: email.trim().toLowerCase() });
     if (data.status === 'ok' || data.status === 'already_setup') {
-      await base44.auth.logout('/login?setup=1');
+      await sdk.auth.logout().catch(() => {});
+      window.location.href = '/login?setup=1';
     } else if (data.status === 'username_taken') {
       setStep('username');
       setError('That username is already taken. Try another one.');
@@ -72,12 +73,12 @@ export default function EmployeeSetupFlow({ initialEmail = '', role = 'instructo
     try {
       if (existingAccount) {
         try {
-          await base44.auth.loginViaEmailPassword(mail, password);
+          await sdk.auth.loginViaEmailPassword(mail, password);
         } catch (err) {
           // An account that was never verified cannot sign in: send the code
           // instead of dead-ending on the sign-in error.
           if (/verif/i.test(errorText(err))) {
-            await base44.auth.resendOtp(mail);
+            await sdk.auth.resendOtp(mail);
             setEmail(mail);
             setStep('otp');
             return;
@@ -90,12 +91,12 @@ export default function EmployeeSetupFlow({ initialEmail = '', role = 'instructo
       // The email already has an unverified login. Registering again does not
       // send anything, so request a verification code directly.
       if (accountState === 'unverified') {
-        await base44.auth.resendOtp(mail);
+        await sdk.auth.resendOtp(mail);
         setEmail(mail);
         setStep('otp');
         return;
       }
-      await base44.auth.register({ email: mail, password });
+      await sdk.auth.register({ email: mail, password });
       setEmail(mail);
       setStep('otp');
     } catch (err) {
@@ -119,9 +120,8 @@ export default function EmployeeSetupFlow({ initialEmail = '', role = 'instructo
     setLoading(true);
     let verified = false;
     try {
-      const result = await base44.auth.verifyOtp({ email: email.trim().toLowerCase(), otpCode });
+      const result = await sdk.auth.verifyOtp({ email: email.trim().toLowerCase(), otpCode });
       if (!result?.access_token) throw new Error('Email verification did not finish. Please try again.');
-      base44.auth.setToken(result.access_token);
       verified = true;
       await completeSetup();
     } catch (err) {
@@ -150,7 +150,7 @@ export default function EmployeeSetupFlow({ initialEmail = '', role = 'instructo
     setError('');
     setResending(true);
     try {
-      await base44.auth.resetPasswordRequest(email.trim().toLowerCase());
+      await sdk.auth.resetPasswordRequest(email.trim().toLowerCase());
       toast({ title: 'Password email sent', description: 'Check your inbox to set a password, then return to this invitation link.' });
     } catch {
       setError('Could not send the password email. Ask your administrator for help.');
@@ -165,7 +165,7 @@ export default function EmployeeSetupFlow({ initialEmail = '', role = 'instructo
     setResending(true);
     try {
       const mail = email.trim().toLowerCase();
-      await base44.auth.resendOtp(mail);
+      await sdk.auth.resendOtp(mail);
       setEmail(mail);
       setOtpCode('');
       setStep('otp');

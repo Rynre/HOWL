@@ -37,6 +37,11 @@ export function isNetworkError(err) {
   );
 }
 
+export function isAuthenticationError(err) {
+  const status = err?.status || err?.response?.status;
+  return status === 401 || status === 403;
+}
+
 export async function refreshPendingCount() {
   const items = await queueAll();
   emit({ pending: items.length });
@@ -74,10 +79,17 @@ export async function enqueue({ entity, op, recordId, payload, tempId, functionN
 }
 
 let flushPromise = null;
+let sessionValidated = false;
+
+export function markSessionValidated(value) {
+  sessionValidated = Boolean(value);
+  if (sessionValidated && state.online) flushQueue();
+}
 
 export function flushQueue() {
   if (flushPromise) return flushPromise;
   flushPromise = (async () => {
+    if (!sessionValidated) return;
     if (!state.online) return;
     const items = await queueAll();
     if (!items.length) {
@@ -103,6 +115,17 @@ export function flushQueue() {
         await queueRemove(item.id);
       } catch (err) {
         const attempts = (item.attempts || 0) + 1;
+        if (isAuthenticationError(err)) {
+          sessionValidated = false;
+          emit({
+            syncing: false,
+            error: 'Your session is no longer valid. Sign in again.',
+          });
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('session-invalid'));
+          }
+          return;
+        }
         if (isNetworkError(err)) {
           await queueUpdate({ ...item, attempts });
           await refreshPendingCount();

@@ -20,11 +20,11 @@ export default function MyProfile() {
   const load = async () => {
     try {
       const [mine, setup] = await Promise.all([
-        base44.entities.StaffProfile.filter({ user_id: user.id }, { limit: 1 }),
+        base44.functions.getMyProfile(),
         base44.functions.invoke('getPendingSetup', {}).catch(() => null),
       ]);
-      setProfile(mine.items[0] || null);
-      setUsername(setup?.data?.username || '');
+      setProfile(mine?.data?.profile || null);
+      setUsername(mine?.data?.username || setup?.data?.username || '');
     } catch (e) {
       toast({ variant: 'destructive', title: 'Failed to load profile' });
     } finally {
@@ -37,7 +37,7 @@ export default function MyProfile() {
   const save = async (patch) => {
     setSaving(true);
     try {
-      await base44.functions.invoke('updateMyProfile', patch);
+      await base44.functions.updateMyProfile(patch);
       toast({ title: 'Profile saved' });
       await checkUserAuth();
       await load();
@@ -54,7 +54,7 @@ export default function MyProfile() {
       return false;
     }
     try {
-      await base44.functions.invoke('updateMyProfile', { name_change_request: name });
+      await base44.functions.updateMyProfile({ name_change_request: name });
       toast({ title: 'Name change requested', description: 'An admin will review your request.' });
       await load();
       return true;
@@ -66,7 +66,7 @@ export default function MyProfile() {
 
   const cancelNameChange = async () => {
     try {
-      await base44.functions.invoke('updateMyProfile', { clear_name_request: true });
+      await base44.functions.updateMyProfile({ clear_name_request: true });
       toast({ title: 'Name change request cancelled' });
       await load();
     } catch (e) {
@@ -101,6 +101,7 @@ export default function MyProfile() {
               key={user?.id}
               user={user}
               profile={profile}
+              username={username}
               saving={saving}
               onSave={save}
             />

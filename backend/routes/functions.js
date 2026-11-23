@@ -1,6 +1,13 @@
 const crypto = require('crypto');
 const express = require('express');
 const prisma = require('../prisma');
+const { getAuth } = require('../auth');
+const {
+  ensureMyProfile,
+  getMyProfile,
+  getPendingSetup,
+  updateMyProfile
+} = require('../services/profile');
 
 const router = express.Router();
 const TOO_MANY = 'Too many requests. Please try again later.';
@@ -36,6 +43,221 @@ function clientHash(req) {
     .update(`${KEY_SALT}:${address}`)
     .digest('hex')
     .slice(0, 32);
+}
+
+const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
+const MAX_ATTEMPTS = 4;
+const LOCK_MINUTES = 5;
+
+function normalizeUsername(value) {
+  return String(value || '').trim().toLowerCase().slice(0, 32);
+}
+
+function loginClientHash(req) {
+  const address = req.ip || req.socket.remoteAddress || 'unknown-client';
+  return crypto
+    .createHash('sha256')
+    .update(`howl-login-v1:${address}`)
+    .digest('hex')
+    .slice(0, 32);
+}
+
+function isGuardLocked(guard) {
+  return Boolean(guard?.locked_until && new Date(guard.locked_until).getTime() > Date.now());
+}
+
+async function recordLoginFailure(username, req) {
+  const now = new Date();
+  const clientHashValue = loginClientHash(req);
+  const guard = await prisma.loginGuard.findFirst({
+    where: { username },
+    orderBy: { created_date: 'asc' }
+  });
+
+  const lockExpired =
+    !guard?.locked_until ||
+    new Date(guard.locked_until).getTime() <= now.getTime();
+  const priorCount = guard && !lockExpired
+    ? Number(guard.failed_count) || 0
+    : 0;
+
+  if (priorCount > 0 && guard.last_ip_hash === clientHashValue) {
+    return {
+      status: 'failed',
+      attempts_remaining: Math.max(0, MAX_ATTEMPTS - priorCount)
+    };
+  }
+
+  const failedCount = priorCount + 1;
+  const locked = failedCount >= MAX_ATTEMPTS;
+  const lockedUntil = locked
+    ? new Date(now.getTime() + LOCK_MINUTES * 60_000)
+    : now;
+
+  if (guard) {
+    await prisma.loginGuard.update({
+      where: { id: guard.id },
+      data: {
+        failed_count: failedCount,
+        locked_until: lockedUntil,
+        last_failure_at: now,
+        last_ip_hash: clientHashValue
+      }
+    });
+  } else {
+    await prisma.loginGuard.create({
+      data: {
+        id: crypto.randomUUID(),
+        username,
+        failed_count: failedCount,
+        locked_until: lockedUntil,
+        last_failure_at: now,
+        last_ip_hash: clientHashValue
+      }
+    });
+  }
+
+  if (locked) {
+    return {
+      status: 'locked',
+      locked_until: lockedUntil.toISOString(),
+      attempts_remaining: 0
+    };
+  }
+
+  return {
+    status: 'failed',
+    attempts_remaining: Math.max(0, MAX_ATTEMPTS - failedCount)
+  };
+}
+
+async function clearLoginFailure(username) {
+  await prisma.loginGuard.updateMany({
+    where: { username },
+    data: {
+      failed_count: 0,
+      locked_until: new Date(0),
+      last_ip_hash: null
+    }
+  });
+}
+
+async function loginWithUsername(req, res) {
+  const username = normalizeUsername(req.body?.username);
+  const password = String(req.body?.password || '');
+
+  if (!USERNAME_PATTERN.test(username) || password.length < 1 || password.length > 128) {
+    return res.status(400).json({
+      data: { status: 'failed', attempts_remaining: MAX_ATTEMPTS }
+    });
+  }
+
+  const guard = await prisma.loginGuard.findFirst({
+    where: { username },
+    orderBy: { created_date: 'asc' }
+  });
+  if (isGuardLocked(guard)) {
+    return res.status(200).json({
+      data: {
+        status: 'locked',
+        locked_until: guard.locked_until.toISOString()
+      }
+    });
+  }
+
+  const alias = await prisma.loginAlias.findFirst({
+    where: { username, active: true }
+  });
+
+  const user = alias
+    ? await prisma.user.findFirst({
+        where: {
+          email: alias.email,
+          disabled: false
+        }
+      })
+    : null;
+
+  const credentialAccount = user
+    ? await prisma.account.findFirst({
+        where: {
+          userId: user.id,
+          providerId: 'credential',
+          accountId: user.id
+        }
+      })
+    : null;
+
+  if (!alias || !user || !credentialAccount?.password) {
+    const auth = await getAuth();
+    const authContext = await auth.$context;
+    await authContext.password.hash(password);
+    const failure = await recordLoginFailure(username, req);
+    return res.status(200).json({ data: failure });
+  }
+
+  const auth = await getAuth();
+  const betterAuthUrl = String(process.env.BETTER_AUTH_URL || '').replace(/\/$/, '');
+  if (!betterAuthUrl) {
+    throw new Error('BETTER_AUTH_URL is not configured.');
+  }
+
+  const headers = new Headers({
+    'content-type': 'application/json',
+    'accept': 'application/json',
+  });
+  for (const name of ['origin', 'host', 'user-agent', 'cookie', 'x-forwarded-for', 'x-forwarded-proto']) {
+    const value = req.get(name);
+    if (value) headers.set(name, value);
+  }
+
+  const signInRequest = new Request(
+    `${betterAuthUrl}/api/auth/sign-in/email`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        email: alias.email,
+        password,
+        rememberMe: true
+      })
+    }
+  );
+
+  const authResponse = await auth.handler(signInRequest);
+  if (authResponse.status === 200) {
+    await clearLoginFailure(username);
+
+    const setCookie = typeof authResponse.headers.getSetCookie === 'function'
+      ? authResponse.headers.getSetCookie()
+      : authResponse.headers.get('set-cookie');
+    if (setCookie) res.setHeader('set-cookie', setCookie);
+
+    return res.status(200).json({
+      data: {
+        status: 'ok',
+        user: {
+          id: user.id,
+          full_name: user.name,
+          email: user.email,
+          role: user.role,
+          preferred_name: user.preferred_name || '',
+          pronouns: user.pronouns || '',
+          avatar_url: user.avatar_url || '',
+          bio: user.bio || ''
+        }
+      }
+    });
+  }
+
+  if (authResponse.status === 429) {
+    return res.status(200).json({
+      data: { status: 'rate_limited' }
+    });
+  }
+
+  const failure = await recordLoginFailure(username, req);
+  return res.status(200).json({ data: failure });
 }
 
 function displayJobLevel(value) {
@@ -380,28 +602,16 @@ router.post('/:name', async (req, res) => {
         return await getPublicCatalog(res);
       case 'getStaffDirectory':
         return await getStaffDirectory(res);
+      case 'getMyProfile':
+        return res.json(await getMyProfile(req));
+      case 'updateMyProfile':
+        return res.json(await updateMyProfile(req, req.body || {}));
+      case 'ensureMyProfile':
+        return res.json(await ensureMyProfile(req));
       case 'getPendingSetup':
-        return res.json({
-          data: {
-            needs_setup: false,
-            username: '',
-            role: 'admin',
-            full_name: 'Developer'
-          }
-        });
+        return res.json(await getPendingSetup(req));
       case 'loginWithUsername':
-        return res.json({
-          data: {
-            status: 'ok',
-            access_token: 'dev-token',
-            user: {
-              id: 'dev-user',
-              full_name: 'Developer',
-              email: 'dev@example.com',
-              role: 'admin'
-            }
-          }
-        });
+        return loginWithUsername(req, res);
       default:
         return res.status(404).json({
           error: `Function "${req.params.name}" not implemented`
@@ -409,7 +619,7 @@ router.post('/:name', async (req, res) => {
     }
   } catch (error) {
     console.error(`FUNCTION ${req.params.name} ERROR`, error);
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       error: error.message || 'Function failed'
     });
   }

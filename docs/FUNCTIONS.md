@@ -21,11 +21,12 @@ ordinary logic. Descriptions below reflect the current implementation; each `ent
 source of truth.
 
 The self-hosted Express handlers for `issueFormToken`, `createCertificationInquiry`,
-`getPublicCatalog`, `getPublicInstructors`, `getStaffDirectory`, and `getPendingSetup` are in
-`../backend/routes/functions.js`. The public form handlers use Prisma-backed token consumption
-and submission limits; catalog and directory handlers read their active Prisma records and return
-frontend-compatible shapes. `getPendingSetup` currently reports no pending setup for the
-temporary local developer account.
+`getPublicCatalog`, `getPublicInstructors`, `getStaffDirectory`, `getPendingSetup`,
+`getMyProfile`, `updateMyProfile`, and `ensureMyProfile` are in
+`../backend/routes/functions.js`. Profile handlers persist account fields in `app_user`, username
+aliases in `login_alias`, and linked staff details in `staff_profile`. In non-production mode,
+the temporary local developer account is created when needed; production requests require an
+authenticated `req.user`.
 
 Account-management handlers such as `listAppUsers` and `setUserRole` remain unavailable while the
 backend has no authenticated request context; do not expose persisted user records through the

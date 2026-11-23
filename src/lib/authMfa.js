@@ -23,7 +23,6 @@ async function post(suffix, body, token) {
 
 export async function loginWithMfa(email, password) {
   const result = await post('login', { email, password });
-  if (result.access_token) base44.auth.setToken(result.access_token);
   return result;
 }
 
@@ -43,7 +42,9 @@ export async function loginWithSocial(provider, returnTo) {
   const response = await fetch(`/api/apps/public/login-info/by-id/${appParams.appId}`);
   if (!response.ok) throw new Error('Unable to load sign-in options');
   const info = await response.json();
-  if (info.auth_config?.mfa_policy !== 'required') return base44.auth.loginWithProvider(provider, returnTo);
+  if (info.auth_config?.mfa_policy !== 'required') {
+    throw new Error('OAuth provider sign-in is not enabled.');
+  }
   const url = new URL('/auth/mfa', window.location.origin);
   url.search = new URLSearchParams({ app_id: appParams.appId, oauth_start: provider, from_url: returnTo });
   window.location.assign(url.href);

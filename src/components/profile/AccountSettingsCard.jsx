@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { selfHostedClient as sdk } from '@/api/selfHostedClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,7 +23,7 @@ export default function AccountSettingsCard({ user, onLogout }) {
     if (form.next !== form.confirm) { setError('The new passwords do not match.'); return; }
     setSaving(true);
     try {
-      await base44.auth.changePassword({ userId: user.id, currentPassword: form.current, newPassword: form.next });
+      await sdk.auth.changePassword({ currentPassword: form.current, newPassword: form.next });
       toast({ title: 'Password updated' });
       setOpen(false);
       setForm({ current: '', next: '', confirm: '' });

@@ -7,7 +7,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { useToast } from '@/components/ui/use-toast';
 import { Plus, FileText, Trash2, PenTool, Search, Eye } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
-import { useAuth } from '@/lib/AuthContext';
 import usePageAccess from '@/hooks/usePageAccess';
 import SignedLink from '@/components/ui/SignedLink';
 import SignedImage from '@/components/ui/SignedImage';
@@ -17,33 +16,56 @@ const TYPE_COLOR = { acknowledgment: 'bg-purple-50 text-purple-700', incident_re
 const STATUS_COLOR = { draft: 'bg-neutral-100 text-neutral-600', submitted: 'bg-blue-100 text-blue-700', acknowledged: 'bg-emerald-100 text-emerald-700', rejected: 'bg-red-100 text-red-700' };
 
 export default function DigitalForms() {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [items, setItems] = useState([]);
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [view, setView] = useState(null);
 
-  const { can } = usePageAccess();
-  const isAdmin = user?.role === 'admin' || user?.role === 'owner';
+  const { can, isAdmin } = usePageAccess();
   const canCreate = can('forms', 'create');
   const canDelete = can('forms', 'delete');
 
   const load = async () => {
     setLoading(true);
+    setLoadError('');
     try {
-      const [d, s] = await Promise.all([base44.entities.DigitalForm.list('-form_date', 200), base44.entities.StaffProfile.filter({ active: true })]);
-      setItems(d || []); setStaff(s || []);
-    } catch { setItems([]); } finally { setLoading(false); }
+      const forms = await base44.entities.DigitalForm.list('-form_date', 200);
+      setItems(forms || []);
+      if (canCreate) {
+        try {
+          const staffList = await base44.entities.StaffProfile.filter({ active: true });
+          setStaff(staffList || []);
+        } catch (error) {
+          setStaff([]);
+          toast({ variant: 'destructive', title: 'Could not load staff list', description: error?.message });
+        }
+      } else {
+        setStaff([]);
+      }
+    } catch (error) {
+      setItems([]);
+      setLoadError(error?.message || 'Unable to load Digital Forms.');
+      toast({ variant: 'destructive', title: 'Failed to load Digital Forms', description: error?.message });
+    } finally { setLoading(false); }
   };
   useEffect(() => { load(); }, []);
 
   const filtered = items.filter((i) => (filter === 'all' || i.form_type === filter) && (!query || (i.title || '').toLowerCase().includes(query.toLowerCase()) || (i.assigned_to_name || '').toLowerCase().includes(query.toLowerCase())));
 
-  const remove = async (it) => { await base44.entities.DigitalForm.delete(it.id); toast({ title: 'Form deleted' }); load(); };
+  const remove = async (it) => {
+    try {
+      await base44.entities.DigitalForm.delete(it.id);
+      toast({ title: 'Form deleted' });
+      load();
+    } catch (error) {
+      toast({ variant: 'destructive', title: 'Could not delete form', description: error?.message });
+    }
+  };
 
   return (
     <div className="p-6 md:p-8 max-w-6xl mx-auto">
@@ -53,7 +75,7 @@ export default function DigitalForms() {
           <p className="text-sm text-neutral-500 mt-1">
             {isAdmin
               ? 'Acknowledgments, incident reports, evaluations, reviews, equipment checklists, and inspections — with e-signatures and document uploads.'
-              : 'Forms you have submitted. Only you and admins can see them.'}
+              : 'Read-only access to Digital Forms.'}
           </p>
         </div>
         {canCreate && (
@@ -75,7 +97,12 @@ export default function DigitalForms() {
         </Select>
       </div>
 
-      {loading ? <div className="text-center py-12 text-neutral-400">Loading forms…</div> : filtered.length === 0 ? (
+      {loading ? <div className="text-center py-12 text-neutral-400">Loading forms…</div> : loadError ? (
+        <Card><CardContent className="py-12 text-center text-red-600">
+          <p>{loadError}</p>
+          <Button variant="outline" className="mt-4" onClick={load}>Try again</Button>
+        </CardContent></Card>
+      ) : filtered.length === 0 ? (
         <Card><CardContent className="py-12 text-center text-neutral-400"><FileText className="w-8 h-8 mx-auto mb-2 text-neutral-300" />No digital forms yet.</CardContent></Card>
       ) : (
         <div className="space-y-3">
@@ -103,7 +130,7 @@ export default function DigitalForms() {
         </div>
       )}
 
-      <FormDialog open={createOpen} onOpenChange={setCreateOpen} staff={staff} onSaved={load} />
+      {canCreate && <FormDialog open={createOpen} onOpenChange={setCreateOpen} staff={staff} onSaved={load} />}
 
       <Dialog open={!!view} onOpenChange={(o) => !o && setView(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">

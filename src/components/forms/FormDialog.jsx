@@ -12,6 +12,7 @@ import SignaturePad from './SignaturePad';
 import { useAuth } from '@/lib/AuthContext';
 import { format } from 'date-fns';
 import { displayName } from '@/lib/displayName';
+import SignedLink from '@/components/ui/SignedLink';
 
 export const TYPES = {
   acknowledgment: 'Employee Acknowledgment',
@@ -146,7 +147,7 @@ export default function FormDialog({ open, onOpenChange, staff, onSaved }) {
 
           <div className="col-span-2 border-t pt-3">
             <Label className="text-sm font-semibold">Document Upload</Label>
-            {form.document_url && !docFile && <p className="text-xs text-blue-600 mb-1"><a href={form.document_url} target="_blank" rel="noreferrer">Current document →</a></p>}
+            {form.document_url && !docFile && <p className="text-xs text-blue-600 mb-1"><SignedLink src={form.document_url}>Current document →</SignedLink></p>}
             <input type="file" onChange={(e) => setDocFile(e.target.files?.[0] || null)} className="text-sm file:mr-2 file:rounded file:border-0 file:bg-neutral-100 file:px-3 file:py-1" />
           </div>
         </div>
