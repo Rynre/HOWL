@@ -31,7 +31,21 @@ router.get('/', requireOwnerOrAdmin, async (req, res) => {
       orderBy: { created_date: 'desc' },
       take: 500,
     });
-    return res.json({ invites });
+    const appUrl = String(process.env.APP_URL || '').replace(/\/$/, '');
+    return res.json({
+      invites: invites.map((invite) => {
+        const active = !invite.used_at &&
+          invite.expires_at &&
+          new Date(invite.expires_at).getTime() > Date.now();
+        return {
+          ...invite,
+          setup_url: active && appUrl
+            ? `${appUrl}/invite?token=${encodeURIComponent(invite.token)}`
+            : null,
+          token: undefined,
+        };
+      }),
+    });
   } catch {
     return res.status(500).json({
       error: 'Could not load invitations',
@@ -45,11 +59,13 @@ router.post('/', requireOwnerOrAdmin, async (req, res) => {
       body: req.body,
       actor: req.user,
     });
+    const setupUrl = `${String(process.env.APP_URL || '').replace(/\/$/, '')}/invite?token=${encodeURIComponent(invite.token)}`;
     return res.status(201).json({
       id: invite.id,
       email: invite.email,
       expires_at: invite.expires_at,
       email_sent,
+      setup_url: setupUrl,
     });
   } catch (error) {
     return res.status(error.status || 500).json({
@@ -61,11 +77,13 @@ router.post('/', requireOwnerOrAdmin, async (req, res) => {
 router.post('/:id/resend', requireOwnerOrAdmin, async (req, res) => {
   try {
     const { invite, email_sent } = await resendInvitation(req.params.id, req.user);
+    const setupUrl = `${String(process.env.APP_URL || '').replace(/\/$/, '')}/invite?token=${encodeURIComponent(invite.token)}`;
     return res.json({
       id: invite.id,
       email: invite.email,
       expires_at: invite.expires_at,
       email_sent,
+      setup_url: setupUrl,
     });
   } catch (error) {
     return res.status(error.status || 500).json({

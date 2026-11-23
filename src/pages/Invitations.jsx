@@ -128,8 +128,9 @@ export default function Invitations() {
     }
   };
 
-  const copyLink = async (token) => {
-    const url = `${window.location.origin}/invite?token=${token}`;
+  const copyLink = async (setupUrl) => {
+    if (!setupUrl) return;
+    const url = setupUrl;
     try {
       await navigator.clipboard.writeText(url);
       toast({ title: 'Invitation link copied' });
@@ -160,9 +161,9 @@ export default function Invitations() {
               <p className="text-sm font-semibold text-blue-900">
                 Invitation link {created.email_sent ? 'emailed and ready' : 'ready to share'}
               </p>
-              <p className="text-xs text-blue-800 mt-1 break-all">{created.invite_url}</p>
+              <p className="text-xs text-blue-800 mt-1 break-all">{created.setup_url || 'Setup link unavailable'}</p>
               <div className="flex gap-2 mt-3">
-                <Button size="sm" variant="outline" onClick={() => copyLink(created.token)}>
+                <Button size="sm" variant="outline" disabled={!created.setup_url} onClick={() => copyLink(created.setup_url)}>
                   <Copy className="w-3.5 h-3.5 mr-1.5" /> Copy link
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setCreated(null)}>Dismiss</Button>
@@ -216,7 +217,13 @@ export default function Invitations() {
                   </span>
                   {status === 'pending' && (
                     <>
-                      <Button variant="ghost" size="sm" onClick={() => copyLink(invite.token)} title="Copy link">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={!invite.setup_url}
+                        onClick={() => copyLink(invite.setup_url)}
+                        title="Copy link"
+                      >
                         <Copy className="w-3.5 h-3.5" />
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => revoke(invite)} className="text-red-600 hover:bg-red-50" title="Revoke">

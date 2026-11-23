@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "bootstrap:owner": "node scripts/bootstrapOwner.js"
+    "bootstrap:owner": "node scripts/bootstrapOwner.js",
+    "migrate:owner-email": "node scripts/migrateOwnerIdentity.js",
+    "dev:set-owner-password": "node scripts/devSetOwnerPassword.js"
   },
   "keywords": [],
   "author": "",
